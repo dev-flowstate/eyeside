@@ -14,10 +14,8 @@ script are added in Phase 8.
 | 1     | Project, styles, Urdu/English strings, onboarding, speech queue   | Done  |
 | 2     | Camera, guide screen, live regions, wake lock                     | Done  |
 | 3     | On-device detection, spatial alerts, vibration, debug boxes       | Done  |
-| 4     | `/api/describe` with Gemini; Describe and Read wired up           | Next  |
-
-Until Phase 4, the Describe and Read buttons only take a photo and say its size; the AI is not
-connected yet.
+| 4     | `/api/describe` with Gemini; Describe and Read wired up           | Done  |
+| 5     | Voice commands, gestures, full Settings, privacy page             | Next  |
 
 ## Tuning detection on a phone
 
@@ -37,7 +35,37 @@ Thresholds can be changed live from the address bar, no redeploy needed:
 Example: `https://your-app.vercel.app/?near=0.25&close=0.5`
 
 **Known limit:** COCO-SSD does not detect stairs, doors, potholes, open drains or kerbs. The
-Describe button covers these (Phase 4), and its prompt asks the AI to look for them first.
+Describe button covers these, and its prompt asks the AI to look for them first.
+
+## Describe and Read (Gemini)
+
+The browser sends one JPEG frame to `/api/describe` (a Vercel function in `api/describe.ts`), which
+calls the Gemini API and returns a short answer to speak. The key never reaches the browser.
+
+1. Get a free key at https://aistudio.google.com → **Get API key** (no card needed).
+2. In Vercel → Project → Settings → Environment Variables, add:
+   - `GEMINI_API_KEY` = your key
+   - `GEMINI_MODEL` = a Flash model from AI Studio's list, e.g. `gemini-3.8-flash`
+3. Redeploy (Deployments → ⋯ → Redeploy), because env changes only apply to new deployments.
+
+To run the function locally too: `npx vercel link`, `npx vercel env pull .env.local`, then
+`npx vercel dev` instead of `npm run dev`. (`npm run dev` serves the app but not `/api`.)
+
+Notes:
+
+- **Thinking tokens:** current Gemini models "think" before answering, and that counts towards
+  the output limit; a small limit gives empty answers. The function sets thinking to `low`
+  (Gemini 3/4) or off (2.5) and allows 1024 output tokens; the prompts keep answers to 35 / 60 words.
+- **Rate limit:** 10 requests a minute per IP, kept in memory on each server instance. It protects
+  the free quota from one phone or script; it is not a hard global limit.
+- **No Urdu voice:** if the phone has none, the app asks Gemini for Roman Urdu so an English
+  voice can still read the answer aloud.
+- **Privacy:** Eyeside stores nothing and the function never logs the image. On the free tier,
+  Google's terms let Google use what is sent to the API (here, that one photo) to improve its
+  products. Check the current terms at https://ai.google.dev/gemini-api/terms.
+- **Errors:** "busy" when Gemini or our limit says 429, "no internet" when the phone is offline
+  (live alerts keep working, they run on the phone), "could not get an answer" for anything else.
+  Problems with the key or model name show up in Vercel → Project → Logs.
 
 ## Run locally
 
@@ -84,11 +112,15 @@ npx vercel          # first time: log in, link the project, get a preview URL
 npx vercel --prod   # production URL
 ```
 
-Environment variables (from Phase 4: `GEMINI_API_KEY`, `GEMINI_MODEL`) go in
-Vercel → Project → Settings → Environment Variables, never in the code.
+Environment variables (`GEMINI_API_KEY`, `GEMINI_MODEL`) go in
+Vercel → Project → Settings → Environment Variables, never in the code. This repository is
+public: a key committed by mistake can be found and used by anyone. `.env*` files are git-ignored
+(except `.env.example`, which holds no key).
 
 ## Notes for the team
 
 - **TypeScript is pinned to 5.9 on purpose.** TypeScript 7 has no JavaScript API, and Vercel uses
-  that API to compile the `/api` functions we add in Phase 4.
+  that API to compile the `/api` functions.
+- **The root `tsconfig.json` has compiler options** even though `tsc -b` only follows its
+  references: Vercel ignores project references and uses those options to compile `/api`.
 - **No React StrictMode.** In development it runs effects twice, which would speak every line twice.

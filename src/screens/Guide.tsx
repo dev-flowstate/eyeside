@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { askAi, type AiError, type AiMode } from '../lib/ai';
 import { Announcer } from '../lib/announcer';
 import { CameraError, grabFrame, startCamera, stopCamera, type CameraProblem } from '../lib/camera';
 import type { Detector } from '../lib/detector';
@@ -23,6 +24,12 @@ const PROBLEM_TEXT: Record<CameraProblem, Line> = {
   failed: STR.cameraFailed,
 };
 
+const AI_ERROR_TEXT: Record<AiError, Line> = {
+  busy: STR.aiBusy,
+  offline: STR.aiOffline,
+  failed: STR.aiFailed,
+};
+
 interface Props {
   lang: Lang;
   verbosity: Verbosity;
@@ -38,6 +45,10 @@ export function Guide({ lang, verbosity, debug, onSettings }: Props) {
   const [camera, setCamera] = useState<CameraState>('starting');
   const [attempt, setAttempt] = useState(0);
   const [caption, setCaption] = useState<Spoken | null>(null);
+  // While Describe/Read waits for the AI, ordinary live alerts hold off (hazards still cut in).
+  const askingRef = useRef(false);
+  // Bumped on pause or leaving, so an answer that arrives late is not spoken.
+  const askIdRef = useRef(0);
   const active = !paused && !hidden;
 
   useEffect(() => onSpoken(setCaption), []);
@@ -80,7 +91,7 @@ export function Guide({ lang, verbosity, debug, onSettings }: Props) {
             if (cancelled) return;
             const items = placeAll(found, video.videoWidth, video.videoHeight);
             if (overlay) drawOverlay(overlay, video, items);
-            announce(announcer, items, now, verbosity);
+            announce(announcer, items, now, verbosity, askingRef.current);
           },
           () => {
             // The GPU gave up (e.g. WebGL context lost). Stop detecting and say how to retry, rather
@@ -124,28 +135,34 @@ export function Guide({ lang, verbosity, debug, onSettings }: Props) {
       stopCamera(video);
       allowScreenOff();
       if (overlay) clearOverlay(overlay);
+      askIdRef.current += 1;
+      askingRef.current = false;
     };
   }, [active, attempt, verbosity, debug]);
 
-  // TEMPORARY (Phase 2): proves the frame grab works on the phone.
-  // Phase 4 sends the frame to /api/describe and speaks the AI's answer instead.
-  const look = () => {
+  /** Describe or Read: one frame to the AI, then speak its answer. */
+  const ask = async (mode: AiMode) => {
+    if (askingRef.current) {
+      speak(STR.looking, 'answer'); // a second tap while waiting: reassure, don't send again
+      return;
+    }
     const video = videoRef.current;
     const frame = !paused && camera === 'on' && video ? grabFrame(video) : null;
     if (!frame) {
       speak(STR.cameraOff, 'answer');
       return;
     }
+    const id = ++askIdRef.current;
+    askingRef.current = true;
+    stopSpeech();
     speak(STR.looking, 'answer');
-    const kb = Math.round((frame.base64.length * 3) / 4 / 1024);
-    speak(
-      {
-        en: `Photo ready: ${frame.width} by ${frame.height}, ${kb} kilobytes.`,
-        ur: `تصویر تیار: ${frame.width} ضرب ${frame.height}، ${kb} کلو بائٹ۔`,
-        ro: `Tasveer tayyar: ${frame.width} by ${frame.height}, ${kb} kilobyte.`,
-      },
-      'answer',
-    );
+
+    const result = await askAi(mode, lang, frame.base64);
+    if (id !== askIdRef.current) return; // paused or left while waiting
+    // Ordinary alerts can resume now: they still wait until the answer below has been spoken.
+    askingRef.current = false;
+    if (result.ok) speak({ en: result.text, ur: result.text, ro: result.text }, 'answer');
+    else speak(AI_ERROR_TEXT[result.error], 'answer');
   };
 
   const togglePause = () => {
@@ -194,13 +211,13 @@ export function Guide({ lang, verbosity, debug, onSettings }: Props) {
           </>
         ) : (
           <>
-            <button type="button" className="btn guide-btn" onClick={look}>
+            <button type="button" className="btn guide-btn" onClick={() => void ask('describe')}>
               <span className="tag corner" aria-hidden="true">
                 01
               </span>
               <span className="label">{show(STR.describe, lang)}</span>
             </button>
-            <button type="button" className="btn guide-btn guide-read" onClick={look}>
+            <button type="button" className="btn guide-btn guide-read" onClick={() => void ask('read')}>
               <span className="tag corner" aria-hidden="true">
                 02
               </span>
@@ -224,11 +241,11 @@ export function Guide({ lang, verbosity, debug, onSettings }: Props) {
 }
 
 /** Speaks and vibrates whatever the announcer says is due in this frame. */
-function announce(announcer: Announcer, items: Placed[], now: number, verbosity: Verbosity): void {
+function announce(announcer: Announcer, items: Placed[], now: number, verbosity: Verbosity, asking: boolean): void {
   const due = announcer.observe(items, now, verbosity);
-  // While anything is being said, only hazards may cut in; the rest waits for a quiet frame,
-  // so nothing is marked as said and then dropped from the queue unheard.
-  const toSay = isSpeaking() ? due.filter((item) => item.hazard) : due;
+  // While anything is being said, or Describe/Read is waiting for the AI, only hazards may cut in.
+  // The rest waits for a quiet frame, so nothing is marked as said and then dropped unheard.
+  const toSay = asking || isSpeaking() ? due.filter((item) => item.hazard) : due;
   announcer.markSaid(toSay, now);
   for (const item of toSay) {
     speak(alertLine(item.label, item.direction, item.distance), item.hazard ? 'hazard' : 'alert');

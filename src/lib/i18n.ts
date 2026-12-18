@@ -47,9 +47,9 @@ export const STR = {
     ro: 'Eyeside sirf ek madadgaar hai. Apni chhari ya kisi saathi ka sahara lete rahein.',
   },
   introPrivacy: {
-    en: 'Video stays on your phone. A single photo is sent to the AI only when you press Describe or Read. Nothing is saved.',
-    ur: 'ویڈیو آپ کے فون پر ہی رہتی ہے۔ صرف "بتاؤ" یا "پڑھو" دبانے پر ایک تصویر اے آئی کو بھیجی جاتی ہے۔ کچھ بھی محفوظ نہیں کیا جاتا۔',
-    ro: 'Video aap ke phone par hi rehti hai. Sirf Batao ya Parho dabane par ek tasveer AI ko bheji jaati hai. Kuch bhi mehfooz nahin kiya jaata.',
+    en: 'Video stays on your phone. Only when you press Describe or Read is one photo sent to Google’s Gemini AI to answer you. Eyeside itself saves nothing.',
+    ur: 'ویڈیو آپ کے فون پر ہی رہتی ہے۔ صرف "بتاؤ" یا "پڑھو" دبانے پر ایک تصویر جواب کے لیے گوگل کے جیمنائی اے آئی کو جاتی ہے۔ آئی سائیڈ خود کچھ محفوظ نہیں کرتا۔',
+    ro: 'Video aap ke phone par hi rehti hai. Sirf Batao ya Parho dabane par ek tasveer jawab ke liye Google ke Gemini AI ko jaati hai. Eyeside khud kuch mehfooz nahin karta.',
   },
   introHint: {
     en: 'Press the big button at the bottom to continue. The Repeat button is just above it.',
@@ -110,6 +110,21 @@ export const STR = {
     ro: 'Camera shuru nahin ho saka. Dobara koshish karein dabayein.',
   },
   tryAgain: { en: 'Try again', ur: 'دوبارہ کوشش کریں', ro: 'Dobara koshish karein' },
+  aiBusy: {
+    en: 'Busy right now, please try again in a moment.',
+    ur: 'ابھی مصروف ہے، تھوڑی دیر بعد دوبارہ کوشش کریں۔',
+    ro: 'Abhi masroof hai, thori der baad dobara koshish karein.',
+  },
+  aiOffline: {
+    en: 'No internet. Describe and Read need the internet; live alerts still work.',
+    ur: 'انٹرنیٹ نہیں ہے۔ "بتاؤ" اور "پڑھو" کے لیے انٹرنیٹ چاہیے، لائیو الرٹ چلتے رہیں گے۔',
+    ro: 'Internet nahin hai. Batao aur Parho ke liye internet chahiye, live alert chalte rahenge.',
+  },
+  aiFailed: {
+    en: 'Could not get an answer. Please try again.',
+    ur: 'جواب نہیں مل سکا۔ دوبارہ کوشش کریں۔',
+    ro: 'Jawab nahin mil saka. Dobara koshish karein.',
+  },
   modelFailed: {
     en: 'Live alerts could not start. Describe and Read still work. To try again, press Pause, then Start.',
     ur: 'لائیو الرٹ شروع نہیں ہو سکے۔ "بتاؤ" اور "پڑھو" پھر بھی کام کریں گے۔ دوبارہ کوشش کے لیے "رکو" اور پھر "چلو" دبائیں۔',

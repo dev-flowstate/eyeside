@@ -72,6 +72,10 @@ export function voicesReady(timeoutMs = 3000): Promise<void> {
   });
 }
 
+export function hasUrduVoice(): boolean {
+  return urVoice !== null;
+}
+
 /** Call when Urdu is chosen. Says once per visit that there is no Urdu voice, if that is so. */
 export function warnIfNoUrduVoice(): void {
   if (warnedNoUrdu || urVoice) return;

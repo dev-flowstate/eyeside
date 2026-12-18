@@ -13,10 +13,31 @@ script are added in Phase 8.
 | ----- | ----------------------------------------------------------------- | ----- |
 | 1     | Project, styles, Urdu/English strings, onboarding, speech queue   | Done  |
 | 2     | Camera, guide screen, live regions, wake lock                     | Done  |
-| 3     | On-device detection, spatial alerts, vibration, debug boxes       | Next  |
+| 3     | On-device detection, spatial alerts, vibration, debug boxes       | Done  |
+| 4     | `/api/describe` with Gemini; Describe and Read wired up           | Next  |
 
 Until Phase 4, the Describe and Read buttons only take a photo and say its size; the AI is not
 connected yet.
+
+## Tuning detection on a phone
+
+Turn on **Settings → Debug boxes** to see what the model sees: each box shows its label, score,
+direction, distance band and height share (`h 45%`), with dashed lines at the left/right edges.
+
+Thresholds can be changed live from the address bar, no redeploy needed:
+
+| Parameter | Default | Meaning                                         |
+| --------- | ------- | ----------------------------------------------- |
+| `score`   | 0.55    | Ignore detections less sure than this           |
+| `left`    | 0.33    | Box centre left of this share of width: "left"  |
+| `right`   | 0.67    | Box centre right of this share: "right"         |
+| `near`    | 0.3     | Box taller than this share of height: "near"    |
+| `close`   | 0.6     | Box taller than this share of height: "close"   |
+
+Example: `https://your-app.vercel.app/?near=0.25&close=0.5`
+
+**Known limit:** COCO-SSD does not detect stairs, doors, potholes, open drains or kerbs. The
+Describe button covers these (Phase 4), and its prompt asks the AI to look for them first.
 
 ## Run locally
 

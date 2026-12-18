@@ -3,6 +3,7 @@ import { Guide } from './screens/Guide';
 import { Onboarding } from './screens/Onboarding';
 import { SettingsScreen } from './screens/Settings';
 import { Start } from './screens/Start';
+import { vibrate } from './lib/haptics';
 import { loadSettings, RATES, saveSettings, type Settings } from './lib/settings';
 import {
   configureSpeech,
@@ -31,6 +32,15 @@ export default function App() {
     document.documentElement.lang = settings.lang;
     document.documentElement.dir = settings.lang === 'ur' ? 'rtl' : 'ltr';
   }, [settings.lang]);
+
+  // Every button press gets a 30 ms tap, so each action has feedback even before speech starts.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest('button')) vibrate('tap');
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
 
   // No attribute means "follow the phone": styles.css switches on prefers-color-scheme / prefers-contrast.
   useEffect(() => {
@@ -71,13 +81,22 @@ export default function App() {
           }}
         />
       )}
-      {screen === 'guide' && <Guide lang={settings.lang} onSettings={() => setScreen('settings')} />}
+      {screen === 'guide' && (
+        <Guide
+          lang={settings.lang}
+          verbosity={settings.verbosity}
+          debug={settings.debug}
+          onSettings={() => setScreen('settings')}
+        />
+      )}
       {screen === 'settings' && (
         <SettingsScreen
           lang={settings.lang}
           contrast={settings.contrast}
+          debug={settings.debug}
           onLang={(lang) => update({ lang })}
           onContrast={(contrast) => update({ contrast })}
+          onDebug={(debug) => update({ debug })}
           onReplayIntro={() => setScreen('onboarding')}
           onBack={() => setScreen('guide')}
         />

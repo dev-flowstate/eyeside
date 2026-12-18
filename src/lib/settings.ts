@@ -1,13 +1,18 @@
 import type { Lang } from './i18n';
 
 export type SpeechSpeed = 'slow' | 'normal' | 'fast';
+/** How much the live guide talks. */
+export type Verbosity = 'brief' | 'normal' | 'detailed';
 /** auto: follow the phone (dark mode or "more contrast" turns it on). */
 export type Contrast = 'auto' | 'on' | 'off';
 
 export interface Settings {
   lang: Lang;
   speed: SpeechSpeed;
+  verbosity: Verbosity;
   contrast: Contrast;
+  /** Draw detection boxes over the camera, for judges and threshold tuning. */
+  debug: boolean;
   onboarded: boolean;
 }
 
@@ -15,7 +20,14 @@ export const RATES: Record<SpeechSpeed, number> = { slow: 0.8, normal: 1, fast: 
 
 const KEY = 'eyeside.settings.v1';
 
-const DEFAULTS: Settings = { lang: 'ur', speed: 'normal', contrast: 'auto', onboarded: false };
+const DEFAULTS: Settings = {
+  lang: 'ur',
+  speed: 'normal',
+  verbosity: 'normal',
+  contrast: 'auto',
+  debug: false,
+  onboarded: false,
+};
 
 export function loadSettings(): Settings {
   try {

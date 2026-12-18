@@ -1,5 +1,5 @@
-// Basic settings so far (language, contrast, replay intro). Phase 5 adds speech speed, verbosity,
-// preview, vibration, voice commands, debug boxes and the privacy page.
+// Settings so far: language, contrast, debug boxes, replay intro. Phase 5 adds speech speed, verbosity,
+// preview, vibration, voice commands and the privacy page.
 import { useEffect, useRef } from 'react';
 import { STR, show, type Lang, type Line } from '../lib/i18n';
 import type { Contrast } from '../lib/settings';
@@ -15,13 +15,24 @@ const CONTRAST_TEXT: Record<Contrast, Line> = {
 interface Props {
   lang: Lang;
   contrast: Contrast;
+  debug: boolean;
   onLang: (lang: Lang) => void;
   onContrast: (contrast: Contrast) => void;
+  onDebug: (debug: boolean) => void;
   onReplayIntro: () => void;
   onBack: () => void;
 }
 
-export function SettingsScreen({ lang, contrast, onLang, onContrast, onReplayIntro, onBack }: Props) {
+export function SettingsScreen({
+  lang,
+  contrast,
+  debug,
+  onLang,
+  onContrast,
+  onDebug,
+  onReplayIntro,
+  onBack,
+}: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -43,6 +54,12 @@ export function SettingsScreen({ lang, contrast, onLang, onContrast, onReplayInt
     stopSpeech();
     onContrast(next);
     speak(CONTRAST_TEXT[next], 'system');
+  };
+
+  const toggleDebug = () => {
+    stopSpeech();
+    onDebug(!debug);
+    speak(debug ? STR.debugOff : STR.debugOn, 'system');
   };
 
   const replayIntro = () => {
@@ -72,9 +89,15 @@ export function SettingsScreen({ lang, contrast, onLang, onContrast, onReplayInt
         </span>
         {show(CONTRAST_TEXT[contrast], lang)}
       </button>
-      <button type="button" className="btn setting" onClick={replayIntro}>
+      <button type="button" className="btn setting" onClick={toggleDebug}>
         <span className="tag" aria-hidden="true">
           03
+        </span>
+        {show(debug ? STR.debugOn : STR.debugOff, lang)}
+      </button>
+      <button type="button" className="btn setting" onClick={replayIntro}>
+        <span className="tag" aria-hidden="true">
+          04
         </span>
         {show(STR.replayIntro, lang)}
       </button>

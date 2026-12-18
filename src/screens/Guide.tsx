@@ -1,10 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
+import { Announcer } from '../lib/announcer';
 import { CameraError, grabFrame, startCamera, stopCamera, type CameraProblem } from '../lib/camera';
-import { STR, show, type Lang, type Line } from '../lib/i18n';
-import { onSpoken, speak, stopSpeech, type Spoken } from '../lib/speech';
+import type { Detector } from '../lib/detector';
+import { vibrate } from '../lib/haptics';
+import { alertLine, STR, show, type Lang, type Line } from '../lib/i18n';
+import { clearOverlay, drawOverlay } from '../lib/overlay';
+import type { Verbosity } from '../lib/settings';
+import { placeAll, type Placed } from '../lib/spatial';
+import { isSpeaking, onSpoken, speak, stopSpeech, type Spoken } from '../lib/speech';
 import { allowScreenOff, keepScreenOn } from '../lib/wakeLock';
 
 type CameraState = 'starting' | 'on' | CameraProblem;
+
+/** About 3 detections a second: enough to walk by, light on battery and heat. */
+const DETECT_EVERY_MS = 330;
 
 const PROBLEM_TEXT: Record<CameraProblem, Line> = {
   denied: STR.cameraDenied,
@@ -16,11 +25,14 @@ const PROBLEM_TEXT: Record<CameraProblem, Line> = {
 
 interface Props {
   lang: Lang;
+  verbosity: Verbosity;
+  debug: boolean;
   onSettings: () => void;
 }
 
-export function Guide({ lang, onSettings }: Props) {
+export function Guide({ lang, verbosity, debug, onSettings }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const overlayRef = useRef<HTMLCanvasElement>(null);
   const [paused, setPaused] = useState(false);
   const [hidden, setHidden] = useState(document.hidden);
   const [camera, setCamera] = useState<CameraState>('starting');
@@ -36,20 +48,67 @@ export function Guide({ lang, onSettings }: Props) {
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
-  // Camera and wake lock run only while guiding and visible. Pausing, hiding the tab or
-  // leaving this screen releases both; coming back starts them again.
+  // Camera, detection and wake lock run only while guiding and visible. Pausing, hiding the tab
+  // or leaving this screen stops all three; coming back starts them again.
   useEffect(() => {
     const video = videoRef.current;
+    const overlay = overlayRef.current;
     if (!active || !video) return;
     let cancelled = false;
+    let frame = 0;
+
     setCamera('starting');
     speak(STR.gettingReady, 'system');
+    // Download the model while the camera opens. Imported lazily so the first screen stays light on 3G.
+    const detectorReady = import('../lib/detector').then((m) => m.loadDetector());
+    detectorReady.catch(() => {}); // Reported below, once the camera is on.
+
+    const runDetection = (detector: Detector) => {
+      const announcer = new Announcer();
+      let lastRun = -Infinity;
+      let busy = false;
+      let failed = false;
+      const tick = (now: number) => {
+        if (cancelled || failed) return;
+        frame = requestAnimationFrame(tick);
+        if (busy || now - lastRun < DETECT_EVERY_MS) return; // skip a cycle while the last one runs
+        lastRun = now;
+        busy = true;
+        detector.detect(video).then(
+          (found) => {
+            busy = false;
+            if (cancelled) return;
+            const items = placeAll(found, video.videoWidth, video.videoHeight);
+            if (overlay) drawOverlay(overlay, video, items);
+            announce(announcer, items, now, verbosity);
+          },
+          () => {
+            // The GPU gave up (e.g. WebGL context lost). Stop detecting and say how to retry, rather
+            // than fail silently. The camera stays on, so Describe and Read keep working.
+            if (cancelled) return;
+            failed = true;
+            speak(STR.modelFailed, 'system');
+          },
+        );
+      };
+      frame = requestAnimationFrame(tick);
+    };
+
     startCamera(video).then(
-      (started) => {
+      async (started) => {
         if (!started || cancelled) return;
         setCamera('on');
-        speak(STR.ready, 'system');
         void keepScreenOn();
+        let detector: Detector;
+        try {
+          detector = await detectorReady;
+        } catch {
+          if (!cancelled) speak(STR.modelFailed, 'system');
+          return;
+        }
+        if (cancelled) return;
+        speak(STR.ready, 'system');
+        runDetection(detector);
       },
       (err: unknown) => {
         if (cancelled) return;
@@ -58,12 +117,15 @@ export function Guide({ lang, onSettings }: Props) {
         speak(PROBLEM_TEXT[problem], 'system');
       },
     );
+
     return () => {
       cancelled = true;
+      cancelAnimationFrame(frame);
       stopCamera(video);
       allowScreenOff();
+      if (overlay) clearOverlay(overlay);
     };
-  }, [active, attempt]);
+  }, [active, attempt, verbosity, debug]);
 
   // TEMPORARY (Phase 2): proves the frame grab works on the phone.
   // Phase 4 sends the frame to /api/describe and speaks the AI's answer instead.
@@ -106,6 +168,7 @@ export function Guide({ lang, onSettings }: Props) {
   return (
     <>
       <video ref={videoRef} className="preview" playsInline muted aria-hidden="true" />
+      {debug && <canvas ref={overlayRef} className="overlay" aria-hidden="true" />}
       <main className="guide">
         <div className="guide-top">
           {/* Visual copy of the last spoken line, for low vision and onlookers. Screen readers already get it from the live regions. */}
@@ -158,6 +221,19 @@ export function Guide({ lang, onSettings }: Props) {
       </main>
     </>
   );
+}
+
+/** Speaks and vibrates whatever the announcer says is due in this frame. */
+function announce(announcer: Announcer, items: Placed[], now: number, verbosity: Verbosity): void {
+  const due = announcer.observe(items, now, verbosity);
+  // While anything is being said, only hazards may cut in; the rest waits for a quiet frame,
+  // so nothing is marked as said and then dropped from the queue unheard.
+  const toSay = isSpeaking() ? due.filter((item) => item.hazard) : due;
+  announcer.markSaid(toSay, now);
+  for (const item of toSay) {
+    speak(alertLine(item.label, item.direction, item.distance), item.hazard ? 'hazard' : 'alert');
+    vibrate(item.hazard ? 'hazard' : item.distance);
+  }
 }
 
 function GearIcon() {

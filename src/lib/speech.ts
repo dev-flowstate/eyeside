@@ -90,6 +90,11 @@ export function speak(line: Line, priority: Priority, inLang: Lang = lang): void
   next();
 }
 
+/** True while a line is being spoken or waiting in the queue. */
+export function isSpeaking(): boolean {
+  return current !== null || queue.length > 0;
+}
+
 /** Clears everything queued and stops the current line. */
 export function stopSpeech(): void {
   queue = [];

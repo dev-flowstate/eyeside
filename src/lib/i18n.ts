@@ -1,3 +1,5 @@
+import type { Direction, Distance } from './spatial';
+
 export type Lang = 'ur' | 'en';
 
 /**
@@ -108,6 +110,11 @@ export const STR = {
     ro: 'Camera shuru nahin ho saka. Dobara koshish karein dabayein.',
   },
   tryAgain: { en: 'Try again', ur: 'دوبارہ کوشش کریں', ro: 'Dobara koshish karein' },
+  modelFailed: {
+    en: 'Live alerts could not start. Describe and Read still work. To try again, press Pause, then Start.',
+    ur: 'لائیو الرٹ شروع نہیں ہو سکے۔ "بتاؤ" اور "پڑھو" پھر بھی کام کریں گے۔ دوبارہ کوشش کے لیے "رکو" اور پھر "چلو" دبائیں۔',
+    ro: 'Live alert shuru nahin ho sake. Batao aur Parho phir bhi kaam karenge. Dobara koshish ke liye Ruko aur phir Chalo dabayein.',
+  },
 
   // ---------- Settings ----------
   settings: { en: 'Settings', ur: 'سیٹنگز', ro: 'Settings' },
@@ -120,6 +127,8 @@ export const STR = {
   },
   contrastOn: { en: 'High contrast: on', ur: 'ہائی کنٹراسٹ: آن', ro: 'High contrast: on' },
   contrastOff: { en: 'High contrast: off', ur: 'ہائی کنٹراسٹ: بند', ro: 'High contrast: band' },
+  debugOn: { en: 'Debug boxes: on', ur: 'ڈیبگ خانے: آن', ro: 'Debug khaane: on' },
+  debugOff: { en: 'Debug boxes: off', ur: 'ڈیبگ خانے: بند', ro: 'Debug khaane: band' },
   replayIntro: {
     en: 'Replay introduction',
     ur: 'تعارف دوبارہ سنیں',
@@ -127,3 +136,113 @@ export const STR = {
   },
   back: { en: 'Back', ur: 'واپس', ro: 'Wapas' },
 } satisfies Record<string, Line>;
+
+// ---------- Live alerts: "Chair, ahead, near" / "Kursi, saamne, qareeb" ----------
+
+export const DIRECTIONS: Record<Direction, Line> = {
+  left: { en: 'left', ur: 'بائیں', ro: 'baayen' },
+  ahead: { en: 'ahead', ur: 'سامنے', ro: 'saamne' },
+  right: { en: 'right', ur: 'دائیں', ro: 'daayen' },
+};
+
+export const DISTANCES: Record<Distance, Line> = {
+  far: { en: 'far', ur: 'دور', ro: 'door' },
+  near: { en: 'near', ur: 'قریب', ro: 'qareeb' },
+  close: { en: 'close', ur: 'بالکل قریب', ro: 'bilkul qareeb' },
+};
+
+/** All 80 COCO-SSD classes. Everyday Pakistani words where there is one, English loanwords where that is what people say. */
+export const OBJECTS: Record<string, Line> = {
+  person: { en: 'Person', ur: 'آدمی', ro: 'Aadmi' },
+  bicycle: { en: 'Bicycle', ur: 'سائیکل', ro: 'Cycle' },
+  car: { en: 'Car', ur: 'گاڑی', ro: 'Gaari' },
+  motorcycle: { en: 'Motorcycle', ur: 'موٹر سائیکل', ro: 'Motorcycle' },
+  airplane: { en: 'Airplane', ur: 'ہوائی جہاز', ro: 'Hawai jahaz' },
+  bus: { en: 'Bus', ur: 'بس', ro: 'Bus' },
+  train: { en: 'Train', ur: 'ٹرین', ro: 'Train' },
+  truck: { en: 'Truck', ur: 'ٹرک', ro: 'Truck' },
+  boat: { en: 'Boat', ur: 'کشتی', ro: 'Kashti' },
+  'traffic light': { en: 'Traffic light', ur: 'ٹریفک سگنل', ro: 'Traffic signal' },
+  'fire hydrant': { en: 'Fire hydrant', ur: 'فائر ہائیڈرنٹ', ro: 'Fire hydrant' },
+  'stop sign': { en: 'Stop sign', ur: 'اسٹاپ کا نشان', ro: 'Stop ka nishaan' },
+  'parking meter': { en: 'Parking meter', ur: 'پارکنگ میٹر', ro: 'Parking meter' },
+  bench: { en: 'Bench', ur: 'بینچ', ro: 'Bench' },
+  bird: { en: 'Bird', ur: 'پرندہ', ro: 'Parinda' },
+  cat: { en: 'Cat', ur: 'بلی', ro: 'Billi' },
+  dog: { en: 'Dog', ur: 'کتا', ro: 'Kutta' },
+  horse: { en: 'Horse', ur: 'گھوڑا', ro: 'Ghora' },
+  sheep: { en: 'Sheep', ur: 'بھیڑ', ro: 'Bhair' },
+  cow: { en: 'Cow', ur: 'گائے', ro: 'Gaaye' },
+  elephant: { en: 'Elephant', ur: 'ہاتھی', ro: 'Haathi' },
+  bear: { en: 'Bear', ur: 'ریچھ', ro: 'Reechh' },
+  zebra: { en: 'Zebra', ur: 'زیبرا', ro: 'Zebra' },
+  giraffe: { en: 'Giraffe', ur: 'زرافہ', ro: 'Zarafa' },
+  backpack: { en: 'Backpack', ur: 'بستہ', ro: 'Basta' },
+  umbrella: { en: 'Umbrella', ur: 'چھتری', ro: 'Chhatri' },
+  handbag: { en: 'Bag', ur: 'بیگ', ro: 'Bag' },
+  tie: { en: 'Tie', ur: 'ٹائی', ro: 'Tie' },
+  suitcase: { en: 'Suitcase', ur: 'سوٹ کیس', ro: 'Suitcase' },
+  frisbee: { en: 'Frisbee', ur: 'فرزبی', ro: 'Frisbee' },
+  skis: { en: 'Skis', ur: 'اسکی', ro: 'Ski' },
+  snowboard: { en: 'Snowboard', ur: 'اسنو بورڈ', ro: 'Snowboard' },
+  'sports ball': { en: 'Ball', ur: 'گیند', ro: 'Gaind' },
+  kite: { en: 'Kite', ur: 'پتنگ', ro: 'Patang' },
+  // COCO has no cricket bat; a cricket bat is usually detected as a baseball bat.
+  'baseball bat': { en: 'Bat', ur: 'بلا', ro: 'Balla' },
+  'baseball glove': { en: 'Glove', ur: 'دستانہ', ro: 'Dastana' },
+  skateboard: { en: 'Skateboard', ur: 'اسکیٹ بورڈ', ro: 'Skateboard' },
+  surfboard: { en: 'Surfboard', ur: 'سرف بورڈ', ro: 'Surfboard' },
+  'tennis racket': { en: 'Racket', ur: 'ریکٹ', ro: 'Racket' },
+  bottle: { en: 'Bottle', ur: 'بوتل', ro: 'Botal' },
+  'wine glass': { en: 'Glass', ur: 'گلاس', ro: 'Glass' },
+  cup: { en: 'Cup', ur: 'کپ', ro: 'Cup' },
+  fork: { en: 'Fork', ur: 'کانٹا', ro: 'Kaanta' },
+  knife: { en: 'Knife', ur: 'چھری', ro: 'Chhuri' },
+  spoon: { en: 'Spoon', ur: 'چمچ', ro: 'Chammach' },
+  bowl: { en: 'Bowl', ur: 'پیالہ', ro: 'Pyaala' },
+  banana: { en: 'Banana', ur: 'کیلا', ro: 'Kela' },
+  apple: { en: 'Apple', ur: 'سیب', ro: 'Saib' },
+  sandwich: { en: 'Sandwich', ur: 'سینڈوچ', ro: 'Sandwich' },
+  orange: { en: 'Orange', ur: 'مالٹا', ro: 'Malta' },
+  broccoli: { en: 'Broccoli', ur: 'بروکلی', ro: 'Broccoli' },
+  carrot: { en: 'Carrot', ur: 'گاجر', ro: 'Gaajar' },
+  'hot dog': { en: 'Hot dog', ur: 'ہاٹ ڈاگ', ro: 'Hot dog' },
+  pizza: { en: 'Pizza', ur: 'پیزا', ro: 'Pizza' },
+  donut: { en: 'Donut', ur: 'ڈونٹ', ro: 'Donut' },
+  cake: { en: 'Cake', ur: 'کیک', ro: 'Cake' },
+  chair: { en: 'Chair', ur: 'کرسی', ro: 'Kursi' },
+  couch: { en: 'Sofa', ur: 'صوفہ', ro: 'Sofa' },
+  'potted plant': { en: 'Plant pot', ur: 'گملا', ro: 'Gamla' },
+  bed: { en: 'Bed', ur: 'بیڈ', ro: 'Bed' },
+  'dining table': { en: 'Table', ur: 'میز', ro: 'Mez' },
+  toilet: { en: 'Toilet', ur: 'ٹوائلٹ', ro: 'Toilet' },
+  tv: { en: 'TV', ur: 'ٹی وی', ro: 'TV' },
+  laptop: { en: 'Laptop', ur: 'لیپ ٹاپ', ro: 'Laptop' },
+  mouse: { en: 'Mouse', ur: 'ماؤس', ro: 'Mouse' },
+  remote: { en: 'Remote', ur: 'ریموٹ', ro: 'Remote' },
+  keyboard: { en: 'Keyboard', ur: 'کی بورڈ', ro: 'Keyboard' },
+  'cell phone': { en: 'Mobile', ur: 'موبائل', ro: 'Mobile' },
+  microwave: { en: 'Microwave', ur: 'مائیکرو ویو', ro: 'Microwave' },
+  oven: { en: 'Oven', ur: 'اوون', ro: 'Oven' },
+  toaster: { en: 'Toaster', ur: 'ٹوسٹر', ro: 'Toaster' },
+  sink: { en: 'Sink', ur: 'واش بیسن', ro: 'Wash basin' },
+  refrigerator: { en: 'Fridge', ur: 'فریج', ro: 'Fridge' },
+  book: { en: 'Book', ur: 'کتاب', ro: 'Kitaab' },
+  clock: { en: 'Clock', ur: 'گھڑی', ro: 'Ghari' },
+  vase: { en: 'Vase', ur: 'گلدان', ro: 'Guldaan' },
+  scissors: { en: 'Scissors', ur: 'قینچی', ro: 'Qainchi' },
+  'teddy bear': { en: 'Teddy bear', ur: 'ٹیڈی بیئر', ro: 'Teddy bear' },
+  'hair drier': { en: 'Hair dryer', ur: 'ہیئر ڈرائر', ro: 'Hair dryer' },
+  toothbrush: { en: 'Toothbrush', ur: 'ٹوتھ برش', ro: 'Toothbrush' },
+};
+
+/** "Chair, ahead, near" in every form. */
+export function alertLine(label: string, direction: Direction, distance: Distance): Line {
+  const name = OBJECTS[label] ?? { en: label, ur: label, ro: label };
+  const parts = [name, DIRECTIONS[direction], DISTANCES[distance]];
+  return {
+    en: parts.map((p) => p.en).join(', '),
+    ur: parts.map((p) => p.ur).join('، '),
+    ro: parts.map((p) => p.ro).join(', '),
+  };
+}

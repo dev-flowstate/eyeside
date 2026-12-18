@@ -7,6 +7,12 @@ type ReplyLang = 'ur' | 'en' | 'ur-roman';
 export type AiError = 'busy' | 'offline' | 'failed';
 export type AiResult = { ok: true; text: string } | { ok: false; error: AiError };
 
+/**
+ * Longest side of the photo sent, in px. A scene needs little detail; small print needs all the
+ * camera has (a 720p frame is about 250 KB as base64, well under the 1.5 MB the server accepts).
+ */
+export const PHOTO_LONG_SIDE: Record<AiMode, number> = { describe: 768, read: 1280 };
+
 const TIMEOUT_MS = 15_000;
 
 function replyLanguage(lang: Lang): ReplyLang {

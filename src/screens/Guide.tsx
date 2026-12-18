@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { askAi, type AiError, type AiMode } from '../lib/ai';
+import { askAi, PHOTO_LONG_SIDE, type AiError, type AiMode } from '../lib/ai';
 import { Announcer } from '../lib/announcer';
 import { CameraError, grabFrame, startCamera, stopCamera, type CameraProblem } from '../lib/camera';
 import type { Detector } from '../lib/detector';
@@ -147,7 +147,7 @@ export function Guide({ lang, verbosity, debug, onSettings }: Props) {
       return;
     }
     const video = videoRef.current;
-    const frame = !paused && camera === 'on' && video ? grabFrame(video) : null;
+    const frame = !paused && camera === 'on' && video ? grabFrame(video, PHOTO_LONG_SIDE[mode]) : null;
     if (!frame) {
       speak(STR.cameraOff, 'answer');
       return;

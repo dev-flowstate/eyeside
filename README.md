@@ -53,6 +53,11 @@ To run the function locally too: `npx vercel link`, `npx vercel env pull .env.lo
 
 Notes:
 
+- **Photo size:** the camera runs at 1280×720. Describe sends the photo scaled to 768 px on its
+  long side (a scene needs little detail); Read sends the full frame so small print such as
+  medicine strength and expiry dates stays legible. Both are far under the 1.5 MB server limit.
+  Detection is barely affected (COCO-SSD shrinks frames to 300 px), but if live alerts lag on an
+  older phone, lower `width`/`height` in `src/lib/camera.ts`.
 - **Thinking tokens:** current Gemini models "think" before answering, and that counts towards
   the output limit; a small limit gives empty answers. The function sets thinking to `low`
   (Gemini 3/4) or off (2.5) and allows 1024 output tokens; the prompts keep answers to 35 / 60 words.

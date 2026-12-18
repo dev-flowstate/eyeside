@@ -16,12 +16,12 @@ export interface Frame {
   height: number;
 }
 
-// Kept small on purpose: detection runs on every frame and does not need more.
+// 720p so Read gets enough detail for small print (medicine strength, expiry dates).
+// Detection is unaffected: COCO-SSD shrinks every frame to 300 px before looking at it.
 const CONSTRAINTS: MediaStreamConstraints = {
-  video: { facingMode: { ideal: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } },
+  video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
   audio: false,
 };
-const FRAME_LONG_SIDE = 768;
 const FRAME_QUALITY = 0.7;
 
 let stream: MediaStream | null = null;
@@ -59,12 +59,12 @@ export function stopCamera(video: HTMLVideoElement): void {
   video.srcObject = null;
 }
 
-/** The current video frame as a JPEG, long side at most 768 px. Null if no frame is showing yet. */
-export function grabFrame(video: HTMLVideoElement): Frame | null {
+/** The current video frame as a JPEG, long side at most `longSide` px. Null if no frame is showing yet. */
+export function grabFrame(video: HTMLVideoElement, longSide: number): Frame | null {
   const { videoWidth, videoHeight } = video;
   if (!videoWidth || !videoHeight) return null;
-  // Never enlarge: a 640x480 camera frame upscaled to 768 px adds bytes, not detail.
-  const scale = Math.min(1, FRAME_LONG_SIDE / Math.max(videoWidth, videoHeight));
+  // Never enlarge: an upscaled frame adds bytes, not detail.
+  const scale = Math.min(1, longSide / Math.max(videoWidth, videoHeight));
   const width = Math.round(videoWidth * scale);
   const height = Math.round(videoHeight * scale);
   canvas.width = width;

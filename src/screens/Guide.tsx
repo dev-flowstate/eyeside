@@ -1,14 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { askAi, PHOTO_LONG_SIDE, type AiError, type AiMode } from '../lib/ai';
 import { Announcer } from '../lib/announcer';
-import { CameraError, grabFrame, startCamera, stopCamera, type CameraProblem } from '../lib/camera';
+import {
+  CameraError,
+  frameBrightness,
+  grabFrame,
+  startCamera,
+  stopCamera,
+  type CameraProblem,
+} from '../lib/camera';
 import type { Detector } from '../lib/detector';
 import { attachGestures } from '../lib/gestures';
 import { vibrate } from '../lib/haptics';
 import { alertLine, STR, show, type Lang, type Line } from '../lib/i18n';
 import { clearOverlay, drawOverlay } from '../lib/overlay';
 import type { Verbosity } from '../lib/settings';
-import { placeAll, type Placed } from '../lib/spatial';
+import { placeAll, TUNING, type Placed } from '../lib/spatial';
 import { isSpeaking, onSpoken, speak, stopSpeech, type Spoken } from '../lib/speech';
 import { startVoice, type Command } from '../lib/voice';
 import { allowScreenOff, keepScreenOn } from '../lib/wakeLock';
@@ -20,6 +27,9 @@ type ButtonAction = 'describe' | 'read' | 'pause';
 const DETECT_EVERY_MS = 330;
 /** Two taps this close together, anywhere, mean Describe. */
 const DOUBLE_TAP_MS = 300;
+/** Check brightness on every 3rd detection (about once a second); warn at most this often. */
+const BRIGHTNESS_EVERY_N_FRAMES = 3;
+const DARK_REPEAT_MS = 20_000;
 
 const PROBLEM_TEXT: Record<CameraProblem, Line> = {
   denied: STR.cameraDenied,
@@ -27,6 +37,7 @@ const PROBLEM_TEXT: Record<CameraProblem, Line> = {
   busy: STR.cameraBusy,
   unsupported: STR.cameraUnsupported,
   failed: STR.cameraFailed,
+  lost: STR.cameraLost,
 };
 
 const AI_ERROR_TEXT: Record<AiError, Line> = {
@@ -79,21 +90,25 @@ export function Guide({ lang, verbosity, debug, preview, voice, onLang, onSettin
     const overlay = overlayRef.current;
     if (!active || !video) return;
     let cancelled = false;
+    // Turned off if detection fails or the camera is lost; the rest of this run stays as it is.
+    let detecting = true;
     let frame = 0;
 
     setCamera('starting');
     speak(STR.gettingReady, 'system');
-    // Download the model while the camera opens. Imported lazily so the first screen stays light on 3G.
-    const detectorReady = import('../lib/detector').then((m) => m.loadDetector());
+    // Imported lazily so the first screen stays light on 3G. Usually already loading since the Start tap.
+    const detectorModule = import('../lib/detector');
+    const detectorReady = detectorModule.then((m) => m.loadDetector());
     detectorReady.catch(() => {}); // Reported below, once the camera is on.
 
     const runDetection = (detector: Detector) => {
       const announcer = new Announcer();
       let lastRun = -Infinity;
       let busy = false;
-      let failed = false;
+      let runs = 0;
+      let lastDarkWarning = -Infinity;
       const tick = (now: number) => {
-        if (cancelled || failed) return;
+        if (cancelled || !detecting) return;
         frame = requestAnimationFrame(tick);
         if (busy || now - lastRun < DETECT_EVERY_MS) return; // skip a cycle while the last one runs
         lastRun = now;
@@ -105,12 +120,23 @@ export function Guide({ lang, verbosity, debug, preview, voice, onLang, onSettin
             const items = placeAll(found, video.videoWidth, video.videoHeight);
             if (overlay) drawOverlay(overlay, video, items);
             announce(announcer, items, now, verbosity, askingRef.current);
+
+            runs += 1;
+            if (runs % BRIGHTNESS_EVERY_N_FRAMES === 0 && now - lastDarkWarning > DARK_REPEAT_MS) {
+              const brightness = frameBrightness(video);
+              if (brightness !== null && brightness < TUNING.darkBelow) {
+                lastDarkWarning = now;
+                speak(STR.tooDark, 'system');
+              }
+            }
           },
           () => {
             // The GPU gave up (e.g. WebGL context lost). Stop detecting and say how to retry, rather
-            // than fail silently. The camera stays on, so Describe and Read keep working.
+            // than fail silently. The camera stays on, so Describe and Read keep working, and
+            // Pause then Start loads the model afresh.
             if (cancelled) return;
-            failed = true;
+            detecting = false;
+            void detectorModule.then((m) => m.forgetDetector());
             speak(STR.modelFailed, 'system');
           },
         );
@@ -118,7 +144,14 @@ export function Guide({ lang, verbosity, debug, preview, voice, onLang, onSettin
       frame = requestAnimationFrame(tick);
     };
 
-    startCamera(video).then(
+    const onLost = () => {
+      if (cancelled) return;
+      detecting = false;
+      setCamera('lost');
+      speak(STR.cameraLost, 'system');
+    };
+
+    startCamera(video, onLost).then(
       async (started) => {
         if (!started || cancelled) return;
         setCamera('on');

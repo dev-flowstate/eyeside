@@ -28,6 +28,8 @@ export const TUNING = {
   nearHeight: tunable('near', 0.3),
   /** Box taller than this share of the height: "close". */
   closeHeight: tunable('close', 0.6),
+  /** Average frame brightness (0 to 255) below which the app says it is too dark. */
+  darkBelow: tunable('dark', 40),
 };
 
 /** People and vehicles: announced first, and a hazard when close. */

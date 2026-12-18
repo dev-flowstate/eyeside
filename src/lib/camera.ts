@@ -1,4 +1,5 @@
-export type CameraProblem = 'denied' | 'not-found' | 'busy' | 'unsupported' | 'failed';
+/** lost: the camera was working, then stopped (another app took it, or the phone turned it off). */
+export type CameraProblem = 'denied' | 'not-found' | 'busy' | 'unsupported' | 'failed' | 'lost';
 
 export class CameraError extends Error {
   readonly problem: CameraProblem;
@@ -32,8 +33,9 @@ const canvas = document.createElement('canvas');
 /**
  * Opens the camera (rear if there is one, any camera otherwise) and plays it in `video`.
  * Returns false if stopCamera() was called while it was starting. Throws CameraError on failure.
+ * Calls onLost if the camera later stops by itself (not when stopCamera() turns it off).
  */
-export async function startCamera(video: HTMLVideoElement): Promise<boolean> {
+export async function startCamera(video: HTMLVideoElement, onLost: () => void): Promise<boolean> {
   const gen = ++generation;
   releaseStream();
   const opened = await openStream();
@@ -42,6 +44,10 @@ export async function startCamera(video: HTMLVideoElement): Promise<boolean> {
     return false;
   }
   stream = opened;
+  // "ended" fires only when the browser or another app ends the track, never for our own stop().
+  opened.getVideoTracks()[0]?.addEventListener('ended', () => {
+    if (gen === generation) onLost();
+  });
   video.srcObject = opened;
   try {
     await video.play();
@@ -74,6 +80,24 @@ export function grabFrame(video: HTMLVideoElement, longSide: number): Frame | nu
   ctx.drawImage(video, 0, 0, width, height);
   const base64 = canvas.toDataURL('image/jpeg', FRAME_QUALITY).split(',')[1] ?? '';
   return { base64, width, height };
+}
+
+const probe = document.createElement('canvas');
+probe.width = 32;
+probe.height = 24;
+let probeContext: CanvasRenderingContext2D | null = null;
+
+/** Average brightness of the current frame, 0 (black) to 255 (white). Null if no frame yet. */
+export function frameBrightness(video: HTMLVideoElement): number | null {
+  if (!video.videoWidth) return null;
+  // A 32x24 copy is plenty for an average and costs almost nothing.
+  probeContext ??= probe.getContext('2d', { willReadFrequently: true });
+  if (!probeContext) return null;
+  probeContext.drawImage(video, 0, 0, probe.width, probe.height);
+  const { data } = probeContext.getImageData(0, 0, probe.width, probe.height);
+  let sum = 0;
+  for (let i = 0; i < data.length; i += 4) sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+  return sum / (data.length / 4);
 }
 
 async function openStream(): Promise<MediaStream> {

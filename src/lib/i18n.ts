@@ -109,7 +109,13 @@ export const STR = {
     ur: 'کیمرہ شروع نہیں ہو سکا۔ "دوبارہ کوشش کریں" دبائیں۔',
     ro: 'Camera shuru nahin ho saka. Dobara koshish karein dabayein.',
   },
+  cameraLost: {
+    en: 'The camera stopped. Press Try again.',
+    ur: 'کیمرہ بند ہو گیا۔ "دوبارہ کوشش کریں" دبائیں۔',
+    ro: 'Camera band ho gaya. Dobara koshish karein dabayein.',
+  },
   tryAgain: { en: 'Try again', ur: 'دوبارہ کوشش کریں', ro: 'Dobara koshish karein' },
+  tooDark: { en: 'It is too dark.', ur: 'روشنی کم ہے۔', ro: 'Roshni kam hai.' },
   aiBusy: {
     en: 'Busy right now, please try again in a moment.',
     ur: 'ابھی مصروف ہے، تھوڑی دیر بعد دوبارہ کوشش کریں۔',

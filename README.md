@@ -16,7 +16,43 @@ script are added in Phase 8.
 | 3     | On-device detection, spatial alerts, vibration, debug boxes       | Done  |
 | 4     | `/api/describe` with Gemini; Describe and Read wired up           | Done  |
 | 5     | Voice commands, gestures, full Settings, privacy page             | Done  |
-| 6     | Installable app, offline shell, performance, low light            | Next  |
+| 6     | Installable app, offline shell, performance, low light            | Done  |
+| 7     | Accessibility pass with TalkBack, contrast, Urdu wording, bugs    | Next  |
+
+## Install and offline
+
+Eyeside is an installable web app: in Chrome, **⋮ → Add to Home screen** (or **Install app**) puts it
+on the home screen with its own icon, full screen, no address bar.
+
+`public/sw.js` (a small hand-written service worker, production builds only) makes it work offline:
+
+- The page and built files are cached as they load; the page always tries the network first, so a
+  new deploy shows up on the next visit with internet.
+- The 5 MB detection model is cached the first time the guide opens. **Open the guide once with
+  internet**; after that, live guidance works in airplane mode. Describe and Read need internet and
+  say so.
+- The model starts downloading at the Start tap, so on a first visit it loads during the spoken
+  introduction. It is warmed up (GPU programs compiled) before the app says "Ready".
+
+To test offline locally: `npm run build`, `npm run preview`, open the guide once, then stop the
+preview server and reload: the app still opens and guides.
+
+## Edge states
+
+All spoken, all shown:
+
+| Situation                                | What happens                                                     |
+| ---------------------------------------- | ---------------------------------------------------------------- |
+| Camera permission refused                | Steps to allow it in Chrome, and a Try again button              |
+| No camera / camera busy / old browser    | Explained, with Try again                                        |
+| Camera stops mid-use (another app)       | "The camera stopped", with Try again                             |
+| No rear camera                           | Uses whatever camera there is                                    |
+| Model fails to load, or the GPU gives up | Says live alerts are off; Describe and Read still work; Pause then Start retries |
+| No Urdu voice                            | Says so once, speaks Roman Urdu with an English voice            |
+| No speech recognition                    | Voice commands are hidden from Settings                          |
+| Offline                                  | Live guide works; Describe and Read say there is no internet     |
+| Too dark                                 | "It is too dark", at most once every 20 s (threshold: `?dark=40`) |
+| Tab hidden / phone locked                | Camera, detection and wake lock stop; they restart on return    |
 
 ## Using Eyeside without looking
 
@@ -61,6 +97,7 @@ Thresholds can be changed live from the address bar, no redeploy needed:
 | `right`   | 0.67    | Box centre right of this share: "right"         |
 | `near`    | 0.3     | Box taller than this share of height: "near"    |
 | `close`   | 0.6     | Box taller than this share of height: "close"   |
+| `dark`    | 40      | Average brightness (0–255) below which it is "too dark" |
 
 Example: `https://your-app.vercel.app/?near=0.25&close=0.5`
 

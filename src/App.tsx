@@ -64,6 +64,11 @@ export default function App() {
 
   const handleStart = () => {
     unlockSpeech();
+    // Start the 5 MB model download now: on a first visit it overlaps the spoken introduction,
+    // so the guide is ready sooner. Failures are reported later, by the guide screen.
+    void import('./lib/detector')
+      .then((m) => m.loadDetector())
+      .catch(() => {});
     if (!settings.onboarded) {
       setScreen('onboarding');
       return;

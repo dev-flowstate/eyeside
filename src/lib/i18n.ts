@@ -24,6 +24,14 @@ export function show(line: Line, lang: Lang): string {
 export const LANG_NAMES: Record<Lang, string> = { ur: 'اردو', en: 'English' };
 
 export const STR = {
+  // ---------- Start screen ----------
+  // The one-line pitch, shown under the wordmark for judges and first-time visitors.
+  pitch: {
+    en: 'A guide for people who can’t see. Opens from a WhatsApp link and speaks Urdu.',
+    ur: 'ان لوگوں کے لیے رہنما جو دیکھ نہیں سکتے۔ واٹس ایپ لنک سے کھلتا ہے اور اردو بولتا ہے۔',
+    ro: 'Un logon ke liye rehnuma jo dekh nahin sakte. WhatsApp link se khulta hai aur Urdu bolta hai.',
+  },
+
   // ---------- Onboarding ----------
   chooseLanguage: {
     en: 'Choose language',

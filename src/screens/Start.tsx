@@ -1,4 +1,5 @@
 import { Wordmark } from '../components/Wordmark';
+import { STR } from '../lib/i18n';
 
 interface Props {
   onStart: () => void;
@@ -11,6 +12,14 @@ export function Start({ onStart }: Props) {
       <h1>
         <Wordmark className="wordmark" />
       </h1>
+      <p className="pitch">
+        <span lang="ur" dir="rtl">
+          {STR.pitch.ur}
+        </span>
+        <span lang="en" dir="ltr">
+          {STR.pitch.en}
+        </span>
+      </p>
       <button type="button" className="btn btn-primary btn-fill btn-giant" onClick={onStart}>
         <span lang="ur" dir="rtl">
           شروع کریں

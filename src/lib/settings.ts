@@ -1,10 +1,13 @@
 import type { Lang } from './i18n';
 
 export type SpeechSpeed = 'slow' | 'normal' | 'fast';
+/** auto: follow the phone (dark mode or "more contrast" turns it on). */
+export type Contrast = 'auto' | 'on' | 'off';
 
 export interface Settings {
   lang: Lang;
   speed: SpeechSpeed;
+  contrast: Contrast;
   onboarded: boolean;
 }
 
@@ -12,7 +15,7 @@ export const RATES: Record<SpeechSpeed, number> = { slow: 0.8, normal: 1, fast: 
 
 const KEY = 'eyeside.settings.v1';
 
-const DEFAULTS: Settings = { lang: 'ur', speed: 'normal', onboarded: false };
+const DEFAULTS: Settings = { lang: 'ur', speed: 'normal', contrast: 'auto', onboarded: false };
 
 export function loadSettings(): Settings {
   try {

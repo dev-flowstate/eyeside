@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Wordmark } from '../components/Wordmark';
 import { LANG_NAMES, STR, show, type Lang, type Line } from '../lib/i18n';
 import { speak, stopSpeech, warnIfNoUrduVoice } from '../lib/speech';
 
@@ -46,14 +47,26 @@ export function Onboarding({ lang, onLang, onDone }: Props) {
         </h1>
         <button
           type="button"
-          className="btn btn-primary btn-fill btn-giant"
+          className="btn btn-yellow btn-fill btn-giant"
           lang="ur"
           dir="rtl"
           onClick={() => choose('ur')}
         >
+          <span className="tag corner" aria-hidden="true">
+            UR
+          </span>
           {LANG_NAMES.ur}
         </button>
-        <button type="button" className="btn btn-fill btn-giant" lang="en" dir="ltr" onClick={() => choose('en')}>
+        <button
+          type="button"
+          className="btn btn-blue btn-fill btn-giant"
+          lang="en"
+          dir="ltr"
+          onClick={() => choose('en')}
+        >
+          <span className="tag corner" aria-hidden="true">
+            EN
+          </span>
           {LANG_NAMES.en}
         </button>
       </main>
@@ -68,10 +81,10 @@ export function Onboarding({ lang, onLang, onDone }: Props) {
     return (
       <main className="screen screen-fixed">
         <div className="scroll">
-          <h1 className="title" ref={headingRef} tabIndex={-1} lang="en">
-            Eyeside
+          <h1 ref={headingRef} tabIndex={-1}>
+            <Wordmark className="wordmark wordmark-small" />
           </h1>
-          <p>{show(STR.cameraExplain, lang)}</p>
+          <p className="note note-paper taped">{show(STR.cameraExplain, lang)}</p>
         </div>
         <button type="button" className="btn btn-primary btn-big" onClick={finish}>
           {show(STR.turnOnCamera, lang)}
@@ -103,12 +116,12 @@ export function Onboarding({ lang, onLang, onDone }: Props) {
   return (
     <main className="screen screen-fixed">
       <div className="scroll">
-        <h1 className="title" ref={headingRef} tabIndex={-1} lang="en">
-          Eyeside
+        <h1 ref={headingRef} tabIndex={-1}>
+          <Wordmark className="wordmark wordmark-small" />
         </h1>
         <p>{show(STR.introWhat, lang)}</p>
-        <p className="callout">{show(STR.introSafety, lang)}</p>
-        <p>{show(STR.introPrivacy, lang)}</p>
+        <p className="note taped">{show(STR.introSafety, lang)}</p>
+        <p className="note note-green">{show(STR.introPrivacy, lang)}</p>
         <p>{show(STR.introHint, lang)}</p>
       </div>
       <div className="row">
@@ -117,7 +130,7 @@ export function Onboarding({ lang, onLang, onDone }: Props) {
         </button>
         <button
           type="button"
-          className="btn"
+          className="btn btn-blue"
           lang={other}
           dir={other === 'ur' ? 'rtl' : 'ltr'}
           onClick={switchLanguage}

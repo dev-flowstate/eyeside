@@ -1,3 +1,5 @@
+import { Wordmark } from '../components/Wordmark';
+
 interface Props {
   onStart: () => void;
 }
@@ -6,8 +8,8 @@ interface Props {
 export function Start({ onStart }: Props) {
   return (
     <main className="screen screen-fixed">
-      <h1 className="brand" lang="en" dir="ltr">
-        Eyeside
+      <h1>
+        <Wordmark className="wordmark" />
       </h1>
       <button type="button" className="btn btn-primary btn-fill btn-giant" onClick={onStart}>
         <span lang="ur" dir="rtl">

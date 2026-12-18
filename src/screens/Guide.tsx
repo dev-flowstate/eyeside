@@ -124,7 +124,7 @@ export function Guide({ lang, onSettings }: Props) {
 
         {problem ? (
           <>
-            <p className="problem">{show(PROBLEM_TEXT[problem], lang)}</p>
+            <p className="note note-paper problem">{show(PROBLEM_TEXT[problem], lang)}</p>
             <button type="button" className="btn btn-primary btn-big" onClick={retry}>
               {show(STR.tryAgain, lang)}
             </button>
@@ -132,12 +132,25 @@ export function Guide({ lang, onSettings }: Props) {
         ) : (
           <>
             <button type="button" className="btn guide-btn" onClick={look}>
+              <span className="tag corner" aria-hidden="true">
+                01
+              </span>
               <span className="label">{show(STR.describe, lang)}</span>
             </button>
-            <button type="button" className="btn guide-btn" onClick={look}>
+            <button type="button" className="btn guide-btn guide-read" onClick={look}>
+              <span className="tag corner" aria-hidden="true">
+                02
+              </span>
               <span className="label">{show(STR.read, lang)}</span>
             </button>
-            <button type="button" className="btn guide-btn guide-btn-pause" onClick={togglePause}>
+            <button
+              type="button"
+              className={`btn guide-btn ${paused ? 'guide-resume' : 'guide-pause'}`}
+              onClick={togglePause}
+            >
+              <span className="tag corner" aria-hidden="true">
+                03
+              </span>
               <span className="label">{show(paused ? STR.resume : STR.pause, lang)}</span>
             </button>
           </>

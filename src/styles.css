@@ -1,16 +1,72 @@
+/* =====================================================================
+   Eyeside: "field notebook" design.
+   Default: cream lined paper, black ink, thick rules, hard shadows, sticker labels.
+   High contrast: black and yellow (Settings, or automatic when the phone asks for dark / more contrast).
+   Every text/background pair below is 7:1 or better.
+   ===================================================================== */
+
 :root {
-  --bg: #000;
-  --fg: #fff;
-  --accent: #ffe14d; /* 16:1 contrast on black */
-  --accent-ink: #000;
-  --focus: #00e5ff; /* 13:1 contrast on black */
+  /* Sticker colours always carry --sticker-ink text: 9.9:1 (pink) to 15:1 (yellow). */
+  --s-yellow: #ffd84d;
+  --s-pink: #ff9ec7;
+  --s-green: #8fe3a1;
+  --s-blue: #9cc3ff;
+  --sticker-ink: #111;
+
+  /* Notebook theme */
+  --bg: #f3efe4; /* paper */
+  --surface: #fffdf6; /* button face */
+  --ink: #111; /* 16:1 on paper */
+  --line: #111; /* borders and hard shadows */
+  --rule: rgba(31, 63, 224, 0.14); /* ruled lines, decoration only */
+  --primary: #111;
+  --primary-ink: #f3efe4; /* 16:1 on --primary */
+  --focus: #1f3fe0;
+
   --border: 4px;
-  --radius: 18px;
-  --gap: 12px;
+  --radius: 14px;
+  --shadow: 6px 6px 0 var(--line);
+  --shadow-pressed: 2px 2px 0 var(--line);
+  --gap: 14px;
   --pad: 16px;
+
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+  --font-display: 'sans-serif-condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Roboto Mono', 'Droid Sans Mono', 'Cascadia Mono', Consolas, monospace;
   --font-ur: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', 'Noto Sans Arabic', serif;
+  color-scheme: light;
+}
+
+/* High contrast, chosen in Settings. */
+:root[data-theme='contrast'] {
+  --bg: #000;
+  --surface: #000;
+  --ink: #fff; /* 21:1 */
+  --line: #fff;
+  --rule: transparent;
+  --primary: #ffe14d;
+  --primary-ink: #000; /* 16:1 */
+  --focus: #00e5ff;
+  --shadow: 6px 6px 0 var(--line);
+  --shadow-pressed: 2px 2px 0 var(--line);
   color-scheme: dark;
+}
+
+/* High contrast, automatic: the phone is in dark mode or asks for more contrast (unless Settings says paper). */
+@media (prefers-color-scheme: dark), (prefers-contrast: more) {
+  :root:not([data-theme='paper']) {
+    --bg: #000;
+    --surface: #000;
+    --ink: #fff;
+    --line: #fff;
+    --rule: transparent;
+    --primary: #ffe14d;
+    --primary-ink: #000;
+    --focus: #00e5ff;
+    --shadow: 6px 6px 0 var(--line);
+    --shadow-pressed: 2px 2px 0 var(--line);
+    color-scheme: dark;
+  }
 }
 
 *,
@@ -28,8 +84,9 @@ body {
 }
 
 body {
-  background: var(--bg);
-  color: var(--fg);
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 38px, var(--rule) 38px 40px);
+  color: var(--ink);
   font-family: var(--font);
   font-size: 24px;
   line-height: 1.45;
@@ -75,6 +132,8 @@ button {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  /* Room for hard shadows and tape, which draw outside their boxes. */
+  padding: 14px 10px 10px 4px;
 }
 
 .row {
@@ -86,48 +145,97 @@ button {
   flex: 1;
 }
 
-/* ---------- Text ---------- */
+/* ---------- Type ---------- */
 
-.brand {
+h1 {
   margin: 0;
-  font-size: 28px;
-  text-align: center;
-  color: var(--accent);
+}
+
+.wordmark {
+  display: block;
+  width: min(78vw, 420px);
+  height: auto;
+  margin: 8px auto;
+  color: var(--ink);
+}
+
+.wordmark-small {
+  width: min(52vw, 260px);
+  margin: 0 0 34px; /* clears the tape on a note right below */
 }
 
 .title {
   margin: 0 0 12px;
-  font-size: 36px;
-  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.title:lang(en) {
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 
 .scroll p {
-  margin: 0 0 16px;
+  margin: 0 0 22px;
   font-size: 26px;
 }
 
-.callout {
-  border: var(--border) solid var(--accent);
-  border-radius: var(--radius);
-  padding: 12px 16px;
+/* Small mono label, like a numbered tab: decoration next to real text, never the only label. */
+.tag {
+  display: inline-block;
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--sticker-ink);
+  background: var(--s-yellow);
+  border: 3px solid var(--sticker-ink);
+  border-radius: 8px;
+}
+
+/* ---------- Notes and tape ---------- */
+
+.note {
+  position: relative;
+  padding: 16px 18px;
+  color: var(--sticker-ink);
+  background: var(--s-yellow);
+  border: var(--border) solid var(--sticker-ink);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
   font-weight: 700;
 }
 
-.problem {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  margin: 0;
-  padding: 16px;
-  background: var(--bg);
-  border: var(--border) solid var(--fg);
-  border-radius: var(--radius);
-  font-size: 28px;
+.note-green {
+  background: var(--s-green);
+}
+
+.note-paper {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
+  font-weight: 600;
+}
+
+/* A strip of washi tape across the top corner. Decoration only. */
+.taped::before {
+  content: '';
+  position: absolute;
+  top: -15px;
+  inset-inline-start: 22px;
+  width: 104px;
+  height: 28px;
+  background: repeating-linear-gradient(45deg, rgba(156, 195, 255, 0.85) 0 8px, rgba(156, 195, 255, 0.6) 8px 16px);
+  transform: rotate(-4deg);
 }
 
 /* ---------- Buttons ---------- */
 
 .btn {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -139,32 +247,57 @@ button {
   padding: 12px 16px;
   font-size: 32px;
   font-weight: 800;
-  background: var(--bg);
-  color: var(--fg);
-  border: var(--border) solid var(--fg);
+  line-height: 1.3;
+  color: var(--ink);
+  background: var(--surface);
+  border: var(--border) solid var(--line);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
   cursor: pointer;
   touch-action: manipulation; /* no double-tap zoom delay */
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
 
-.btn-primary {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
-}
-
-/* Pressed state: full inversion, so the press is visible without relying on colour hue. */
+/* Pressed: the button sinks into its shadow. Instant, so it also works with reduced motion. */
 .btn:active {
-  background: var(--fg);
-  color: var(--bg);
-  border-color: var(--fg);
+  transform: translate(4px, 4px);
+  box-shadow: var(--shadow-pressed);
 }
 
 .btn:focus-visible {
   outline: 6px solid var(--focus);
-  outline-offset: 4px;
+  outline-offset: 5px;
+}
+
+.btn-primary {
+  color: var(--primary-ink);
+  background: var(--primary);
+}
+
+/* Sticker-coloured buttons keep black text in both themes. */
+.btn-yellow,
+.btn-blue,
+.btn-green,
+.btn-pink {
+  color: var(--sticker-ink);
+  border-color: var(--sticker-ink);
+}
+
+.btn-yellow {
+  background: var(--s-yellow);
+}
+
+.btn-blue {
+  background: var(--s-blue);
+}
+
+.btn-green {
+  background: var(--s-green);
+}
+
+.btn-pink {
+  background: var(--s-pink);
 }
 
 .btn-fill {
@@ -179,6 +312,21 @@ button {
   min-height: 30vh;
   min-height: 30dvh;
   font-size: 44px;
+}
+
+/* A mono tag pinned in the button's corner, e.g. "UR" or "01". */
+.btn .corner {
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 12px;
+}
+
+/* Settings rows: tag at the start, value text after it. */
+.setting {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 16px;
+  text-align: start;
 }
 
 /* ---------- Guide screen ---------- */
@@ -216,7 +364,7 @@ button {
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   pointer-events: none; /* taps on the caption fall through to the button below */
 }
 
@@ -231,7 +379,7 @@ button {
 }
 
 .guide-top + .problem {
-  padding-top: 76px;
+  padding-top: 84px;
 }
 
 .caption {
@@ -239,8 +387,10 @@ button {
   min-width: 0;
   margin: 0;
   padding: 4px 12px;
-  background: var(--bg);
-  border-radius: 12px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 3px solid var(--line);
+  border-radius: 10px;
   font-size: 24px;
   white-space: nowrap;
   overflow: hidden;
@@ -252,41 +402,68 @@ button {
   width: 64px;
   height: 64px;
   padding: 0;
+  box-shadow: none;
 }
 
-/* See-through so the camera shows; the label sits on a solid pill so its contrast never depends on the video. */
+/* Over live video neither black nor white always shows, so the frame is both:
+   a black edge with a white inner line, like a die-cut sticker. */
 .guide-btn {
   flex: 1 1 0;
   min-height: 0;
-  background: rgba(0, 0, 0, 0.45);
-  border: 6px solid var(--accent);
-}
-
-.guide-btn .label {
-  padding: 8px 32px;
-  border-radius: 14px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-size: 48px;
-}
-
-.guide-btn-pause {
-  border-color: var(--fg);
-}
-
-.guide-btn-pause .label {
-  background: var(--fg);
-  color: var(--bg);
+  background: rgba(17, 17, 17, 0.28);
+  border: 5px solid #111;
+  box-shadow: inset 0 0 0 3px #fff;
 }
 
 .guide-btn:active {
+  transform: none;
   background: rgba(255, 255, 255, 0.45);
-  border-color: var(--fg);
+  box-shadow: inset 0 0 0 3px #fff;
 }
 
 /* Ring drawn inside the button, because the gaps between buttons are too thin for it. */
 .guide-btn:focus-visible {
-  outline-offset: -18px;
+  outline-offset: -20px;
+}
+
+.guide-btn .label {
+  padding: 6px 34px;
+  font-size: 48px;
+  color: var(--sticker-ink);
+  background: var(--s-yellow);
+  border: var(--border) solid var(--sticker-ink);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 var(--sticker-ink);
+  transform: rotate(-1.5deg);
+}
+
+.guide-read .label {
+  background: var(--s-blue);
+  transform: rotate(1deg);
+}
+
+.guide-pause .label {
+  background: var(--s-pink);
+  transform: rotate(-0.5deg);
+}
+
+.guide-resume .label {
+  background: var(--s-green);
+  transform: rotate(-0.5deg);
+}
+
+.guide-btn .corner {
+  top: auto;
+  bottom: 14px;
+  inset-inline-start: 16px;
+}
+
+.problem {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  font-size: 28px;
 }
 
 /* ---------- Accessibility helpers ---------- */
@@ -307,6 +484,12 @@ button {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* Urdu always uses an Urdu face, even inside mono or display styles. */
+:is(.btn, .title, .tag, .label, .note, .caption):lang(ur) {
+  font-family: var(--font-ur);
+  line-height: 1.7;
 }
 
 @media (prefers-reduced-motion: reduce) {

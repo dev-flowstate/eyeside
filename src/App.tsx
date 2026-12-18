@@ -32,6 +32,14 @@ export default function App() {
     document.documentElement.dir = settings.lang === 'ur' ? 'rtl' : 'ltr';
   }, [settings.lang]);
 
+  // No attribute means "follow the phone": styles.css switches on prefers-color-scheme / prefers-contrast.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (settings.contrast === 'on') root.dataset.theme = 'contrast';
+    else if (settings.contrast === 'off') root.dataset.theme = 'paper';
+    else delete root.dataset.theme;
+  }, [settings.contrast]);
+
   // Speech is reconfigured right here, not in an effect, so a tap handler can switch language and speak at once.
   const update = (patch: Partial<Settings>) => {
     const next = { ...settings, ...patch };
@@ -67,7 +75,9 @@ export default function App() {
       {screen === 'settings' && (
         <SettingsScreen
           lang={settings.lang}
+          contrast={settings.contrast}
           onLang={(lang) => update({ lang })}
+          onContrast={(contrast) => update({ contrast })}
           onReplayIntro={() => setScreen('onboarding')}
           onBack={() => setScreen('guide')}
         />

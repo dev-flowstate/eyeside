@@ -113,6 +113,13 @@ export const STR = {
   settings: { en: 'Settings', ur: 'سیٹنگز', ro: 'Settings' },
   // Shows the current value; pressing it switches to the other language.
   languageIs: { en: 'Language: English', ur: 'زبان: اردو', ro: 'Zabaan: Urdu' },
+  contrastAuto: {
+    en: 'High contrast: follows phone',
+    ur: 'ہائی کنٹراسٹ: فون کے مطابق',
+    ro: 'High contrast: phone ke mutabiq',
+  },
+  contrastOn: { en: 'High contrast: on', ur: 'ہائی کنٹراسٹ: آن', ro: 'High contrast: on' },
+  contrastOff: { en: 'High contrast: off', ur: 'ہائی کنٹراسٹ: بند', ro: 'High contrast: band' },
   replayIntro: {
     en: 'Replay introduction',
     ur: 'تعارف دوبارہ سنیں',

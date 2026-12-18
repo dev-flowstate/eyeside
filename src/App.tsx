@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Guide } from './screens/Guide';
 import { Onboarding } from './screens/Onboarding';
+import { SettingsScreen } from './screens/Settings';
 import { Start } from './screens/Start';
 import { loadSettings, RATES, saveSettings, type Settings } from './lib/settings';
 import {
@@ -12,7 +13,7 @@ import {
   type Spoken,
 } from './lib/speech';
 
-type Screen = 'start' | 'onboarding' | 'guide';
+type Screen = 'start' | 'onboarding' | 'guide' | 'settings';
 
 function applySpeech(settings: Settings): void {
   configureSpeech({ lang: settings.lang, rate: RATES[settings.speed] });
@@ -62,11 +63,13 @@ export default function App() {
           }}
         />
       )}
-      {screen === 'guide' && (
-        <Guide
+      {screen === 'guide' && <Guide lang={settings.lang} onSettings={() => setScreen('settings')} />}
+      {screen === 'settings' && (
+        <SettingsScreen
           lang={settings.lang}
           onLang={(lang) => update({ lang })}
           onReplayIntro={() => setScreen('onboarding')}
+          onBack={() => setScreen('guide')}
         />
       )}
       <LiveRegions />

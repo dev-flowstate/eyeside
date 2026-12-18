@@ -22,6 +22,7 @@ export function show(line: Line, lang: Lang): string {
 export const LANG_NAMES: Record<Lang, string> = { ur: 'اردو', en: 'English' };
 
 export const STR = {
+  // ---------- Onboarding ----------
   chooseLanguage: {
     en: 'Choose language',
     ur: 'زبان چنیں',
@@ -55,15 +56,67 @@ export const STR = {
   },
   next: { en: 'Next', ur: 'آگے', ro: 'Aage' },
   repeat: { en: 'Repeat', ur: 'دوبارہ سنیں', ro: 'Dobara sunein' },
+  cameraExplain: {
+    en: 'Eyeside needs the camera to see for you. Press the big button at the bottom. Chrome will then ask for camera permission: choose Allow. If you cannot find it, ask someone to help you this one time.',
+    ur: 'آئی سائیڈ کو آپ کے لیے دیکھنے کے لیے کیمرہ چاہیے۔ نیچے والا بڑا بٹن دبائیں۔ پھر کروم کیمرے کی اجازت مانگے گا، تو "Allow" یعنی "اجازت دیں" چنیں۔ اگر نہ ملے تو صرف اس ایک بار کسی سے مدد لے لیں۔',
+    ro: 'Eyeside ko aap ke liye dekhne ke liye camera chahiye. Neeche wala bara button dabayein. Phir Chrome camera ki ijazat maangega, to Allow yaani Ijazat dein chunein. Agar na mile to sirf is ek baar kisi se madad le lein.',
+  },
+  turnOnCamera: { en: 'Turn on camera', ur: 'کیمرہ کھولیں', ro: 'Camera kholein' },
   noUrduVoice: {
     en: 'This phone has no Urdu voice, so Urdu will be spoken with an English voice. To fix this, install the Urdu voice in your phone’s text-to-speech settings.',
     ur: 'اس فون میں اردو آواز نہیں ملی، اس لیے اردو انگریزی آواز میں بولی جائے گی۔ بہتر آواز کے لیے فون کی ٹیکسٹ ٹو اسپیچ سیٹنگز میں اردو آواز انسٹال کریں۔',
     ro: 'Is phone mein Urdu awaaz nahin mili, is liye Urdu angrezi awaaz mein boli jaayegi. Behtar awaaz ke liye phone ki text to speech settings mein Urdu awaaz install karein.',
   },
+
+  // ---------- Guide ----------
+  gettingReady: { en: 'Getting ready', ur: 'تیار ہو رہا ہے', ro: 'Tayyar ho raha hai' },
   ready: { en: 'Ready', ur: 'تیار', ro: 'Tayyar' },
+  describe: { en: 'Describe', ur: 'بتاؤ', ro: 'Batao' },
+  read: { en: 'Read', ur: 'پڑھو', ro: 'Parho' },
+  pause: { en: 'Pause', ur: 'رکو', ro: 'Ruko' },
+  resume: { en: 'Start', ur: 'چلو', ro: 'Chalo' },
+  paused: { en: 'Paused', ur: 'رک گیا', ro: 'Ruk gaya' },
+  looking: { en: 'Looking', ur: 'دیکھ رہا ہوں', ro: 'Dekh raha hoon' },
+  cameraOff: {
+    en: 'The camera is off. Press Start first.',
+    ur: 'کیمرہ بند ہے۔ پہلے "چلو" دبائیں۔',
+    ro: 'Camera band hai. Pehle Chalo dabayein.',
+  },
+  cameraDenied: {
+    en: 'Camera permission is off. Tap the icon to the left of the web address, open Permissions, turn on Camera, then press Try again. Ask someone to help if needed.',
+    ur: 'کیمرے کی اجازت بند ہے۔ ویب ایڈریس کے بائیں طرف والے نشان کو دبائیں، Permissions کھولیں، Camera آن کریں، پھر "دوبارہ کوشش کریں" دبائیں۔ ضرورت ہو تو کسی سے مدد لے لیں۔',
+    ro: 'Camere ki ijazat band hai. Web address ke baayen taraf wale nishaan ko dabayein, Permissions kholein, Camera on karein, phir Dobara koshish karein dabayein. Zaroorat ho to kisi se madad le lein.',
+  },
+  cameraNotFound: {
+    en: 'No camera was found on this phone.',
+    ur: 'اس فون میں کوئی کیمرہ نہیں ملا۔',
+    ro: 'Is phone mein koi camera nahin mila.',
+  },
+  cameraBusy: {
+    en: 'Another app is using the camera. Close that app, then press Try again.',
+    ur: 'کیمرہ کسی اور ایپ میں استعمال ہو رہا ہے۔ وہ ایپ بند کریں، پھر "دوبارہ کوشش کریں" دبائیں۔',
+    ro: 'Camera kisi aur app mein istemal ho raha hai. Woh app band karein, phir Dobara koshish karein dabayein.',
+  },
+  cameraUnsupported: {
+    en: 'This browser cannot open the camera. Open the Eyeside link in Chrome.',
+    ur: 'یہ براؤزر کیمرہ نہیں کھول سکتا۔ آئی سائیڈ کا لنک کروم میں کھولیں۔',
+    ro: 'Yeh browser camera nahin khol sakta. Eyeside ka link Chrome mein kholein.',
+  },
+  cameraFailed: {
+    en: 'The camera could not start. Press Try again.',
+    ur: 'کیمرہ شروع نہیں ہو سکا۔ "دوبارہ کوشش کریں" دبائیں۔',
+    ro: 'Camera shuru nahin ho saka. Dobara koshish karein dabayein.',
+  },
+  tryAgain: { en: 'Try again', ur: 'دوبارہ کوشش کریں', ro: 'Dobara koshish karein' },
+
+  // ---------- Settings ----------
+  settings: { en: 'Settings', ur: 'سیٹنگز', ro: 'Settings' },
+  // Shows the current value; pressing it switches to the other language.
+  languageIs: { en: 'Language: English', ur: 'زبان: اردو', ro: 'Zabaan: Urdu' },
   replayIntro: {
     en: 'Replay introduction',
     ur: 'تعارف دوبارہ سنیں',
     ro: 'Taaruf dobara sunein',
   },
+  back: { en: 'Back', ur: 'واپس', ro: 'Wapas' },
 } satisfies Record<string, Line>;

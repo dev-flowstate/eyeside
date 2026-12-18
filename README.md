@@ -12,7 +12,11 @@ script are added in Phase 8.
 | Phase | What                                                              | State |
 | ----- | ----------------------------------------------------------------- | ----- |
 | 1     | Project, styles, Urdu/English strings, onboarding, speech queue   | Done  |
-| 2     | Camera, guide screen, live regions, wake lock                     | Next  |
+| 2     | Camera, guide screen, live regions, wake lock                     | Done  |
+| 3     | On-device detection, spatial alerts, vibration, debug boxes       | Next  |
+
+Until Phase 4, the Describe and Read buttons only take a photo and say its size; the AI is not
+connected yet.
 
 ## Run locally
 

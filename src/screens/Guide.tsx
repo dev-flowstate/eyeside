@@ -1,85 +1,160 @@
-// TEMPORARY (Phase 1): buttons to hear the speech queue's priorities on a real phone.
-// Phase 2 replaces this whole file with the real guide screen (camera, Describe, Read, Pause).
-import { useEffect, useState } from 'react';
-import { LANG_NAMES, STR, show, type Lang, type Line } from '../lib/i18n';
+import { useEffect, useRef, useState } from 'react';
+import { CameraError, grabFrame, startCamera, stopCamera, type CameraProblem } from '../lib/camera';
+import { STR, show, type Lang, type Line } from '../lib/i18n';
 import { onSpoken, speak, stopSpeech, type Spoken } from '../lib/speech';
+import { allowScreenOff, keepScreenOn } from '../lib/wakeLock';
 
-const TEST_ALERTS: Line[] = [
-  { en: 'Chair, ahead, near', ur: 'کرسی، سامنے، قریب', ro: 'Kursi, saamne, qareeb' },
-  { en: 'Table, right, far', ur: 'میز، دائیں، دور', ro: 'Mez, daayen, door' },
-  { en: 'Bottle, left, near', ur: 'بوتل، بائیں، قریب', ro: 'Botal, baayen, qareeb' },
-  { en: 'Bicycle, ahead, far', ur: 'سائیکل، سامنے، دور', ro: 'Cycle, saamne, door' },
-  { en: 'Dog, left, close', ur: 'کتا، بائیں، بالکل قریب', ro: 'Kutta, baayen, bilkul qareeb' },
-];
+type CameraState = 'starting' | 'on' | CameraProblem;
 
-const TEST_ANSWER: Line = {
-  en: 'This is a long description. In a moment a person will step in front, and this sentence should stop at once.',
-  ur: 'یہ ایک لمبا جواب ہے۔ ابھی ایک آدمی سامنے آئے گا، اور یہ جملہ فوراً رک جانا چاہیے۔',
-  ro: 'Yeh ek lamba jawab hai. Abhi ek aadmi saamne aayega, aur yeh jumla foran ruk jana chahiye.',
+const PROBLEM_TEXT: Record<CameraProblem, Line> = {
+  denied: STR.cameraDenied,
+  'not-found': STR.cameraNotFound,
+  busy: STR.cameraBusy,
+  unsupported: STR.cameraUnsupported,
+  failed: STR.cameraFailed,
 };
-
-const TEST_HAZARD: Line = { en: 'Person, ahead, close', ur: 'آدمی، سامنے، بالکل قریب', ro: 'Aadmi, saamne, bilkul qareeb' };
-
-const LABELS = {
-  alerts: { en: 'Test: 5 alerts', ur: 'ٹیسٹ: پانچ الرٹ', ro: '' },
-  hazard: { en: 'Test: hazard interrupts', ur: 'ٹیسٹ: خطرہ بیچ میں', ro: '' },
-} satisfies Record<string, Line>;
 
 interface Props {
   lang: Lang;
-  onLang: (lang: Lang) => void;
-  onReplayIntro: () => void;
+  onSettings: () => void;
 }
 
-export function Guide({ lang, onLang, onReplayIntro }: Props) {
-  const [last, setLast] = useState<Spoken | null>(null);
+export function Guide({ lang, onSettings }: Props) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [hidden, setHidden] = useState(document.hidden);
+  const [camera, setCamera] = useState<CameraState>('starting');
+  const [attempt, setAttempt] = useState(0);
+  const [caption, setCaption] = useState<Spoken | null>(null);
+  const active = !paused && !hidden;
 
-  useEffect(() => onSpoken(setLast), []);
+  useEffect(() => onSpoken(setCaption), []);
 
   useEffect(() => {
-    speak(STR.ready, 'system');
+    const onVisibility = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
-  const other: Lang = lang === 'ur' ? 'en' : 'ur';
+  // Camera and wake lock run only while guiding and visible. Pausing, hiding the tab or
+  // leaving this screen releases both; coming back starts them again.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!active || !video) return;
+    let cancelled = false;
+    setCamera('starting');
+    speak(STR.gettingReady, 'system');
+    startCamera(video).then(
+      (started) => {
+        if (!started || cancelled) return;
+        setCamera('on');
+        speak(STR.ready, 'system');
+        void keepScreenOn();
+      },
+      (err: unknown) => {
+        if (cancelled) return;
+        const problem = err instanceof CameraError ? err.problem : 'failed';
+        setCamera(problem);
+        speak(PROBLEM_TEXT[problem], 'system');
+      },
+    );
+    return () => {
+      cancelled = true;
+      stopCamera(video);
+      allowScreenOff();
+    };
+  }, [active, attempt]);
 
-  const testAlerts = () => TEST_ALERTS.forEach((line) => speak(line, 'alert'));
-
-  const testHazard = () => {
-    speak(TEST_ANSWER, 'answer');
-    window.setTimeout(() => speak(TEST_HAZARD, 'hazard'), 1500);
+  // TEMPORARY (Phase 2): proves the frame grab works on the phone.
+  // Phase 4 sends the frame to /api/describe and speaks the AI's answer instead.
+  const look = () => {
+    const video = videoRef.current;
+    const frame = !paused && camera === 'on' && video ? grabFrame(video) : null;
+    if (!frame) {
+      speak(STR.cameraOff, 'answer');
+      return;
+    }
+    speak(STR.looking, 'answer');
+    const kb = Math.round((frame.base64.length * 3) / 4 / 1024);
+    speak(
+      {
+        en: `Photo ready: ${frame.width} by ${frame.height}, ${kb} kilobytes.`,
+        ur: `تصویر تیار: ${frame.width} ضرب ${frame.height}، ${kb} کلو بائٹ۔`,
+        ro: `Tasveer tayyar: ${frame.width} by ${frame.height}, ${kb} kilobyte.`,
+      },
+      'answer',
+    );
   };
 
-  const switchLanguage = () => {
+  const togglePause = () => {
     stopSpeech();
-    onLang(other);
-    speak(STR.ready, 'system', other);
+    if (paused) {
+      setPaused(false); // The camera effect then says "Getting ready" and "Ready".
+    } else {
+      setPaused(true);
+      speak(STR.paused, 'system');
+    }
   };
 
-  const replayIntro = () => {
+  const retry = () => {
     stopSpeech();
-    onReplayIntro();
+    setAttempt((n) => n + 1);
   };
+
+  const problem = camera === 'starting' || camera === 'on' ? null : camera;
 
   return (
-    <main className="screen">
-      <h1 className="title" lang="en" dir="ltr">
-        Eyeside · Phase 1 speech check
-      </h1>
-      <p className="spoken" lang={last?.lang} dir={last?.lang === 'ur' ? 'rtl' : 'ltr'}>
-        {last?.text ?? '…'}
-      </p>
-      <button type="button" className="btn btn-primary" onClick={testAlerts}>
-        {show(LABELS.alerts, lang)}
-      </button>
-      <button type="button" className="btn btn-primary" onClick={testHazard}>
-        {show(LABELS.hazard, lang)}
-      </button>
-      <button type="button" className="btn" lang={other} dir={other === 'ur' ? 'rtl' : 'ltr'} onClick={switchLanguage}>
-        {LANG_NAMES[other]}
-      </button>
-      <button type="button" className="btn" onClick={replayIntro}>
-        {show(STR.replayIntro, lang)}
-      </button>
-    </main>
+    <>
+      <video ref={videoRef} className="preview" playsInline muted aria-hidden="true" />
+      <main className="guide">
+        <div className="guide-top">
+          {/* Visual copy of the last spoken line, for low vision and onlookers. Screen readers already get it from the live regions. */}
+          <p
+            className="caption"
+            aria-hidden="true"
+            lang={caption?.lang}
+            dir={caption?.lang === 'ur' ? 'rtl' : 'ltr'}
+          >
+            {caption?.text}
+          </p>
+          <button type="button" className="btn icon-btn" aria-label={show(STR.settings, lang)} onClick={onSettings}>
+            <GearIcon />
+          </button>
+        </div>
+
+        {problem ? (
+          <>
+            <p className="problem">{show(PROBLEM_TEXT[problem], lang)}</p>
+            <button type="button" className="btn btn-primary btn-big" onClick={retry}>
+              {show(STR.tryAgain, lang)}
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" className="btn guide-btn" onClick={look}>
+              <span className="label">{show(STR.describe, lang)}</span>
+            </button>
+            <button type="button" className="btn guide-btn" onClick={look}>
+              <span className="label">{show(STR.read, lang)}</span>
+            </button>
+            <button type="button" className="btn guide-btn guide-btn-pause" onClick={togglePause}>
+              <span className="label">{show(paused ? STR.resume : STR.pause, lang)}</span>
+            </button>
+          </>
+        )}
+      </main>
+    </>
+  );
+}
+
+function GearIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+        <circle cx="12" cy="12" r="3.5" />
+        <circle cx="12" cy="12" r="7" />
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" />
+      </g>
+    </svg>
   );
 }

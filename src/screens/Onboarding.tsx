@@ -5,6 +5,7 @@ import { speak, stopSpeech, warnIfNoUrduVoice } from '../lib/speech';
 interface Props {
   lang: Lang;
   onLang: (lang: Lang) => void;
+  /** Called after the camera explanation. The guide screen then asks for camera permission. */
   onDone: () => void;
 }
 
@@ -15,7 +16,7 @@ function speakIntro(lang: Lang): void {
 }
 
 export function Onboarding({ lang, onLang, onDone }: Props) {
-  const [step, setStep] = useState<'language' | 'intro'>('language');
+  const [step, setStep] = useState<'language' | 'intro' | 'camera'>('language');
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -59,6 +60,26 @@ export function Onboarding({ lang, onLang, onDone }: Props) {
     );
   }
 
+  if (step === 'camera') {
+    const finish = () => {
+      stopSpeech();
+      onDone();
+    };
+    return (
+      <main className="screen screen-fixed">
+        <div className="scroll">
+          <h1 className="title" ref={headingRef} tabIndex={-1} lang="en">
+            Eyeside
+          </h1>
+          <p>{show(STR.cameraExplain, lang)}</p>
+        </div>
+        <button type="button" className="btn btn-primary btn-big" onClick={finish}>
+          {show(STR.turnOnCamera, lang)}
+        </button>
+      </main>
+    );
+  }
+
   const other: Lang = lang === 'ur' ? 'en' : 'ur';
 
   const repeat = () => {
@@ -73,9 +94,10 @@ export function Onboarding({ lang, onLang, onDone }: Props) {
     speakIntro(other);
   };
 
-  const finish = () => {
+  const toCamera = () => {
     stopSpeech();
-    onDone();
+    speak(STR.cameraExplain, 'system');
+    setStep('camera');
   };
 
   return (
@@ -103,7 +125,7 @@ export function Onboarding({ lang, onLang, onDone }: Props) {
           {LANG_NAMES[other]}
         </button>
       </div>
-      <button type="button" className="btn btn-primary btn-big" onClick={finish}>
+      <button type="button" className="btn btn-primary btn-big" onClick={toCamera}>
         {show(STR.next, lang)}
       </button>
     </main>

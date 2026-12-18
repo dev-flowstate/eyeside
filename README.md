@@ -104,6 +104,24 @@ Example: `https://your-app.vercel.app/?near=0.25&close=0.5`
 **Known limit:** COCO-SSD does not detect stairs, doors, potholes, open drains or kerbs. The
 Describe button covers these, and its prompt asks the AI to look for them first.
 
+### Tested on real walking video
+
+Two Creative Commons walks from Wikimedia Commons were played into the app as the camera
+(1280×720, debug boxes on): a night walk on Valiasr Street, Tehran (crowded, cars and stalls) and a
+daytime walk down Calle Preciados, Madrid (dense pedestrian crowd).
+
+- People are found reliably by day and at night, near and far, with sensible left/ahead/right;
+  cars and traffic lights were also picked up. Detection took 30–45 ms a frame on a laptop GPU.
+- In a crowd the "nearest person" keeps changing between frames. That used to re-announce
+  "Person, ahead, close" every ~3 s; the announcer now waits 2 s before treating "moved away" as
+  real and needs a new direction to hold for 2 frames. Same minute of Tehran: 16 → 12 alerts, hazard
+  buzzes 11 → 5. Madrid: 7 alerts in 40 s, all useful.
+- The model once called a food stall a "train" (58%). Classes that are almost never really in front
+  of a walker (train, airplane, boat, elephant, bear, zebra, giraffe, skis, snowboard, surfboard) now
+  need 75% certainty.
+- Weak spots: dark stretches at night (often nothing detected), and small, dim objects such as café
+  chairs at a distance. Use Describe there.
+
 ## Describe and Read (Gemini)
 
 The browser sends one JPEG frame to `/api/describe` (a Vercel function in `api/describe.ts`), which

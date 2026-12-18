@@ -35,6 +35,24 @@ export const TUNING = {
 /** People and vehicles: announced first, and a hazard when close. */
 const IMPORTANT = new Set(['person', 'bicycle', 'car', 'motorcycle', 'bus', 'truck']);
 
+/**
+ * Classes almost never really in front of someone walking. On street video the model called a
+ * food stall a "train" at 58%, so these need more certainty before they are spoken.
+ */
+const UNLIKELY = new Set([
+  'airplane',
+  'train',
+  'boat',
+  'elephant',
+  'bear',
+  'zebra',
+  'giraffe',
+  'skis',
+  'snowboard',
+  'surfboard',
+]);
+const UNLIKELY_MIN_SCORE = 0.75;
+
 export interface Placed extends Detection {
   direction: Direction;
   distance: Distance;
@@ -47,7 +65,7 @@ export interface Placed extends Detection {
 
 export function placeAll(detections: Detection[], frameWidth: number, frameHeight: number): Placed[] {
   return detections
-    .filter((d) => d.score >= TUNING.minScore)
+    .filter((d) => d.score >= (UNLIKELY.has(d.label) ? Math.max(TUNING.minScore, UNLIKELY_MIN_SCORE) : TUNING.minScore))
     .map((d) => place(d, frameWidth, frameHeight));
 }
 

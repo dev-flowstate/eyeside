@@ -22,6 +22,7 @@
   --primary: #111;
   --primary-ink: #f3efe4; /* 16:1 on --primary */
   --focus: #1f3fe0;
+  --preview-opacity: 1;
 
   --border: 4px;
   --radius: 14px;
@@ -47,6 +48,7 @@
   --primary: #ffe14d;
   --primary-ink: #000; /* 16:1 */
   --focus: #00e5ff;
+  --preview-opacity: 0.45; /* dimmed camera behind black/yellow */
   --shadow: 6px 6px 0 var(--line);
   --shadow-pressed: 2px 2px 0 var(--line);
   color-scheme: dark;
@@ -63,6 +65,7 @@
     --primary: #ffe14d;
     --primary-ink: #000;
     --focus: #00e5ff;
+  --preview-opacity: 0.45; /* dimmed camera behind black/yellow */
     --shadow: 6px 6px 0 var(--line);
     --shadow-pressed: 2px 2px 0 var(--line);
     color-scheme: dark;
@@ -314,6 +317,13 @@ h1 {
   font-size: 44px;
 }
 
+/* Back on long screens: big, but leaves room for the list above it. */
+.btn-back {
+  flex: none;
+  min-height: 96px;
+  font-size: 40px;
+}
+
 /* A mono tag pinned in the button's corner, e.g. "UR" or "01". */
 .btn .corner {
   position: absolute;
@@ -321,11 +331,18 @@ h1 {
   inset-inline-start: 12px;
 }
 
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
 /* Settings rows: tag at the start, value text after it. */
 .setting {
   flex-direction: row;
   justify-content: flex-start;
   gap: 16px;
+  font-size: 28px;
   text-align: start;
 }
 
@@ -339,6 +356,13 @@ h1 {
   height: 100%;
   object-fit: cover;
   background: var(--bg);
+  opacity: var(--preview-opacity);
+}
+
+/* "Camera picture: off". Transparent rather than hidden: a hidden video can stop updating its
+   frames in some browsers, and detection reads them. */
+.preview-off {
+  opacity: 0;
 }
 
 /* Debug boxes sit between the video and the buttons; taps go straight through. */

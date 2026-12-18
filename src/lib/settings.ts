@@ -11,6 +11,11 @@ export interface Settings {
   speed: SpeechSpeed;
   verbosity: Verbosity;
   contrast: Contrast;
+  /** Show the camera picture; detection keeps running either way. */
+  preview: boolean;
+  vibration: boolean;
+  /** Off by default: it needs the microphone, and Chrome sends the audio to Google. */
+  voice: boolean;
   /** Draw detection boxes over the camera, for judges and threshold tuning. */
   debug: boolean;
   onboarded: boolean;
@@ -25,6 +30,9 @@ const DEFAULTS: Settings = {
   speed: 'normal',
   verbosity: 'normal',
   contrast: 'auto',
+  preview: true,
+  vibration: true,
+  voice: false,
   debug: false,
   onboarded: false,
 };

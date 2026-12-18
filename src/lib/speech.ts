@@ -32,7 +32,9 @@ let queue: Item[] = [];
 let current: { item: Item; utterance: SpeechSynthesisUtterance; watchdog: number } | null = null;
 let cancelledAt = 0;
 let retryTimer = 0;
+let wasSpeaking = false;
 const listeners = new Set<(spoken: Spoken) => void>();
+const speakingListeners = new Set<(speaking: boolean) => void>();
 
 export function initSpeech(): void {
   if (!synth) return;
@@ -112,6 +114,21 @@ export function onSpoken(listener: (spoken: Spoken) => void): () => void {
   };
 }
 
+/** Called with true when the app starts talking and false when it goes quiet (voice commands pause meanwhile). */
+export function onSpeakingChange(listener: (speaking: boolean) => void): () => void {
+  speakingListeners.add(listener);
+  return () => {
+    speakingListeners.delete(listener);
+  };
+}
+
+function notifySpeaking(): void {
+  const speaking = current !== null;
+  if (speaking === wasSpeaking) return;
+  wasSpeaking = speaking;
+  speakingListeners.forEach((listener) => listener(speaking));
+}
+
 function pickVoices(): void {
   const voices = synth?.getVoices() ?? [];
   if (!voices.length) return;
@@ -150,6 +167,7 @@ function cancelCurrent(): void {
   current = null;
   synth.cancel();
   cancelledAt = performance.now();
+  notifySpeaking();
 }
 
 function next(): void {
@@ -182,6 +200,7 @@ function next(): void {
     clearTimeout(current.watchdog);
     current = null;
     next();
+    notifySpeaking();
   };
   utterance.onend = finish;
   utterance.onerror = finish;
@@ -190,6 +209,7 @@ function next(): void {
 
   current = { item, utterance, watchdog };
   emit(item);
+  notifySpeaking();
   synth.speak(utterance);
 }
 

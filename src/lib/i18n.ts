@@ -135,22 +135,85 @@ export const STR = {
   settings: { en: 'Settings', ur: 'سیٹنگز', ro: 'Settings' },
   // Shows the current value; pressing it switches to the other language.
   languageIs: { en: 'Language: English', ur: 'زبان: اردو', ro: 'Zabaan: Urdu' },
-  contrastAuto: {
-    en: 'High contrast: follows phone',
-    ur: 'ہائی کنٹراسٹ: فون کے مطابق',
-    ro: 'High contrast: phone ke mutabiq',
-  },
-  contrastOn: { en: 'High contrast: on', ur: 'ہائی کنٹراسٹ: آن', ro: 'High contrast: on' },
-  contrastOff: { en: 'High contrast: off', ur: 'ہائی کنٹراسٹ: بند', ro: 'High contrast: band' },
-  debugOn: { en: 'Debug boxes: on', ur: 'ڈیبگ خانے: آن', ro: 'Debug khaane: on' },
-  debugOff: { en: 'Debug boxes: off', ur: 'ڈیبگ خانے: بند', ro: 'Debug khaane: band' },
   replayIntro: {
     en: 'Replay introduction',
     ur: 'تعارف دوبارہ سنیں',
     ro: 'Taaruf dobara sunein',
   },
   back: { en: 'Back', ur: 'واپس', ro: 'Wapas' },
+
+  // ---------- Voice commands ----------
+  voiceHint: {
+    en: 'Say Describe, Read, Stop or Start.',
+    ur: 'بولیں: بتاؤ، پڑھو، رکو یا چلو۔',
+    ro: 'Bolein: Batao, Parho, Ruko ya Chalo.',
+  },
+  voiceGaveUp: {
+    en: 'Voice commands have stopped. The buttons still work.',
+    ur: 'آواز سے حکم بند ہو گئے ہیں۔ بٹن کام کرتے رہیں گے۔',
+    ro: 'Awaaz se hukm band ho gaye hain. Button kaam karte rahenge.',
+  },
+
+  // ---------- Privacy page ----------
+  privacy: { en: 'Privacy', ur: 'رازداری', ro: 'Raazdari' },
+  privacyAccount: {
+    en: 'No account and no personal details are needed or collected.',
+    ur: 'کوئی اکاؤنٹ نہیں، اور کوئی ذاتی معلومات نہیں لی جاتیں۔',
+    ro: 'Koi account nahin, aur koi zaati maloomat nahin li jaatein.',
+  },
+  privacyVideo: {
+    en: 'The camera video is processed on this phone. It is never saved or uploaded.',
+    ur: 'کیمرے کی ویڈیو اسی فون پر دیکھی جاتی ہے۔ یہ نہ محفوظ ہوتی ہے نہ کہیں بھیجی جاتی ہے۔',
+    ro: 'Camere ki video isi phone par dekhi jaati hai. Yeh na mehfooz hoti hai na kahin bheji jaati hai.',
+  },
+  privacyPhoto: {
+    en: 'Only when you press Describe or Read, one photo goes through our server to Google’s Gemini AI for an answer. Our server does not log, save or keep it.',
+    ur: 'صرف "بتاؤ" یا "پڑھو" دبانے پر ایک تصویر ہمارے سرور کے ذریعے جواب کے لیے گوگل کے جیمنائی اے آئی کو جاتی ہے۔ ہمارا سرور اسے نہ لکھتا ہے، نہ محفوظ کرتا ہے، نہ رکھتا ہے۔',
+    ro: 'Sirf Batao ya Parho dabane par ek tasveer hamare server ke zariye jawab ke liye Google ke Gemini AI ko jaati hai. Hamara server use na likhta hai, na mehfooz karta hai, na rakhta hai.',
+  },
+  privacyGoogle: {
+    en: 'Google’s free-tier terms apply to that one photo, and Google may use it to improve its services.',
+    ur: 'اس ایک تصویر پر گوگل کی مفت سروس کی شرائط لاگو ہوتی ہیں، اور گوگل اسے اپنی سروس بہتر بنانے کے لیے استعمال کر سکتا ہے۔',
+    ro: 'Us ek tasveer par Google ki muft service ki sharait laagu hoti hain, aur Google use apni service behtar banane ke liye istemal kar sakta hai.',
+  },
+  privacyVoice: {
+    en: 'Voice commands are off unless you turn them on. They use Chrome’s speech recognition, which sends what you say to Google to turn it into text.',
+    ur: 'آواز سے حکم تب تک بند رہتے ہیں جب تک آپ انہیں آن نہ کریں۔ یہ کروم کی اسپیچ ریکگنیشن استعمال کرتے ہیں، جو آپ کی آواز کو لکھائی میں بدلنے کے لیے گوگل کو بھیجتی ہے۔',
+    ro: 'Awaaz se hukm tab tak band rehte hain jab tak aap inhein on na karein. Yeh Chrome ki speech recognition istemal karte hain, jo aap ki awaaz ko likhai mein badalne ke liye Google ko bhejti hai.',
+  },
+  privacyDevice: {
+    en: 'No analytics or other outside code can see the camera. Your settings stay on this phone.',
+    ur: 'کوئی اینالیٹکس یا باہر کا کوڈ کیمرہ نہیں دیکھ سکتا۔ آپ کی سیٹنگز اسی فون پر رہتی ہیں۔',
+    ro: 'Koi analytics ya bahar ka code camera nahin dekh sakta. Aap ki settings isi phone par rehti hain.',
+  },
 } satisfies Record<string, Line>;
+
+// ---------- Settings rows: "Name: value" ----------
+
+export const SETTING_NAMES = {
+  speed: { en: 'Speech speed', ur: 'بولنے کی رفتار', ro: 'Bolne ki raftaar' },
+  verbosity: { en: 'How much it talks', ur: 'کتنا بولے', ro: 'Kitna bole' },
+  contrast: { en: 'High contrast', ur: 'ہائی کنٹراسٹ', ro: 'High contrast' },
+  preview: { en: 'Camera picture', ur: 'کیمرے کی تصویر', ro: 'Camere ki tasveer' },
+  vibration: { en: 'Vibration', ur: 'وائبریشن', ro: 'Vibration' },
+  voice: { en: 'Voice commands', ur: 'آواز سے حکم', ro: 'Awaaz se hukm' },
+  debug: { en: 'Debug boxes', ur: 'ڈیبگ خانے', ro: 'Debug khaane' },
+} satisfies Record<string, Line>;
+
+export const VALUES = {
+  on: { en: 'on', ur: 'آن', ro: 'on' },
+  off: { en: 'off', ur: 'بند', ro: 'band' },
+  slow: { en: 'slow', ur: 'آہستہ', ro: 'aahista' },
+  normal: { en: 'normal', ur: 'عام', ro: 'aam' },
+  fast: { en: 'fast', ur: 'تیز', ro: 'tez' },
+  brief: { en: 'brief', ur: 'کم', ro: 'kam' },
+  detailed: { en: 'detailed', ur: 'زیادہ', ro: 'zyada' },
+  followPhone: { en: 'follows phone', ur: 'فون کے مطابق', ro: 'phone ke mutabiq' },
+} satisfies Record<string, Line>;
+
+export function withValue(name: Line, value: Line): Line {
+  return { en: `${name.en}: ${value.en}`, ur: `${name.ur}: ${value.ur}`, ro: `${name.ro}: ${value.ro}` };
+}
 
 // ---------- Live alerts: "Chair, ahead, near" / "Kursi, saamne, qareeb" ----------
 

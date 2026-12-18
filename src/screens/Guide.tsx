@@ -3,18 +3,23 @@ import { askAi, PHOTO_LONG_SIDE, type AiError, type AiMode } from '../lib/ai';
 import { Announcer } from '../lib/announcer';
 import { CameraError, grabFrame, startCamera, stopCamera, type CameraProblem } from '../lib/camera';
 import type { Detector } from '../lib/detector';
+import { attachGestures } from '../lib/gestures';
 import { vibrate } from '../lib/haptics';
 import { alertLine, STR, show, type Lang, type Line } from '../lib/i18n';
 import { clearOverlay, drawOverlay } from '../lib/overlay';
 import type { Verbosity } from '../lib/settings';
 import { placeAll, type Placed } from '../lib/spatial';
 import { isSpeaking, onSpoken, speak, stopSpeech, type Spoken } from '../lib/speech';
+import { startVoice, type Command } from '../lib/voice';
 import { allowScreenOff, keepScreenOn } from '../lib/wakeLock';
 
 type CameraState = 'starting' | 'on' | CameraProblem;
+type ButtonAction = 'describe' | 'read' | 'pause';
 
 /** About 3 detections a second: enough to walk by, light on battery and heat. */
 const DETECT_EVERY_MS = 330;
+/** Two taps this close together, anywhere, mean Describe. */
+const DOUBLE_TAP_MS = 300;
 
 const PROBLEM_TEXT: Record<CameraProblem, Line> = {
   denied: STR.cameraDenied,
@@ -34,12 +39,16 @@ interface Props {
   lang: Lang;
   verbosity: Verbosity;
   debug: boolean;
+  preview: boolean;
+  voice: boolean;
+  onLang: (lang: Lang) => void;
   onSettings: () => void;
 }
 
-export function Guide({ lang, verbosity, debug, onSettings }: Props) {
+export function Guide({ lang, verbosity, debug, preview, voice, onLang, onSettings }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const [paused, setPaused] = useState(false);
   const [hidden, setHidden] = useState(document.hidden);
   const [camera, setCamera] = useState<CameraState>('starting');
@@ -49,6 +58,8 @@ export function Guide({ lang, verbosity, debug, onSettings }: Props) {
   const askingRef = useRef(false);
   // Bumped on pause or leaving, so an answer that arrives late is not spoken.
   const askIdRef = useRef(0);
+  const lastTapRef = useRef(0);
+  const pendingTapRef = useRef(0);
   const active = !paused && !hidden;
 
   useEffect(() => onSpoken(setCaption), []);
@@ -58,6 +69,8 @@ export function Guide({ lang, verbosity, debug, onSettings }: Props) {
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
+
+  useEffect(() => () => clearTimeout(pendingTapRef.current), []);
 
   // Camera, detection and wake lock run only while guiding and visible. Pausing, hiding the tab
   // or leaving this screen stops all three; coming back starts them again.
@@ -143,7 +156,7 @@ export function Guide({ lang, verbosity, debug, onSettings }: Props) {
   /** Describe or Read: one frame to the AI, then speak its answer. */
   const ask = async (mode: AiMode) => {
     if (askingRef.current) {
-      speak(STR.looking, 'answer'); // a second tap while waiting: reassure, don't send again
+      speak(STR.looking, 'answer'); // a second request while waiting: reassure, don't send again
       return;
     }
     const video = videoRef.current;
@@ -175,6 +188,89 @@ export function Guide({ lang, verbosity, debug, onSettings }: Props) {
     }
   };
 
+  /**
+   * The three big buttons. Two taps within 300 ms anywhere mean Describe, so Read and Pause wait
+   * that long before acting, in case a second tap is coming. Describe acts at once: a second tap
+   * would ask for the same thing.
+   */
+  const tap = (action: ButtonAction) => {
+    const now = performance.now();
+    const isSecondTap = now - lastTapRef.current < DOUBLE_TAP_MS;
+    lastTapRef.current = isSecondTap ? 0 : now; // a third tap starts a new pair
+    clearTimeout(pendingTapRef.current);
+    if (isSecondTap) {
+      if (!askingRef.current) void ask('describe');
+      return;
+    }
+    if (action === 'describe') {
+      void ask('describe');
+      return;
+    }
+    pendingTapRef.current = window.setTimeout(
+      () => (action === 'read' ? void ask('read') : togglePause()),
+      DOUBLE_TAP_MS,
+    );
+  };
+
+  const runCommand = (command: Command) => {
+    vibrate('tap');
+    switch (command) {
+      case 'describe':
+      case 'read':
+        void ask(command);
+        return;
+      case 'pause':
+        if (paused) speak(STR.paused, 'system');
+        else togglePause();
+        return;
+      case 'start':
+        if (paused) togglePause();
+        else speak(STR.ready, 'system');
+        return;
+      case 'urdu':
+      case 'english': {
+        const next: Lang = command === 'urdu' ? 'ur' : 'en';
+        stopSpeech();
+        if (next !== lang) onLang(next);
+        speak(STR.languageIs, 'system', next);
+        return;
+      }
+      case 'settings':
+        onSettings();
+        return;
+    }
+  };
+
+  // Gestures and voice are set up once per mount but must call the latest handlers.
+  const latest = useRef({ ask, togglePause, runCommand });
+  useEffect(() => {
+    latest.current = { ask, togglePause, runCommand };
+  });
+
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main) return;
+    return attachGestures(main, {
+      onLongPress: () => {
+        vibrate('tap');
+        void latest.current.ask('read');
+      },
+      onTwoFingerTap: () => {
+        vibrate('tap');
+        latest.current.togglePause();
+      },
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!voice) return;
+    return startVoice(
+      lang,
+      (command) => latest.current.runCommand(command),
+      () => speak(STR.voiceGaveUp, 'system'),
+    );
+  }, [voice, lang]);
+
   const retry = () => {
     stopSpeech();
     setAttempt((n) => n + 1);
@@ -184,9 +280,15 @@ export function Guide({ lang, verbosity, debug, onSettings }: Props) {
 
   return (
     <>
-      <video ref={videoRef} className="preview" playsInline muted aria-hidden="true" />
+      <video
+        ref={videoRef}
+        className={preview ? 'preview' : 'preview preview-off'}
+        playsInline
+        muted
+        aria-hidden="true"
+      />
       {debug && <canvas ref={overlayRef} className="overlay" aria-hidden="true" />}
-      <main className="guide">
+      <main className="guide" ref={mainRef}>
         <div className="guide-top">
           {/* Visual copy of the last spoken line, for low vision and onlookers. Screen readers already get it from the live regions. */}
           <p
@@ -211,13 +313,13 @@ export function Guide({ lang, verbosity, debug, onSettings }: Props) {
           </>
         ) : (
           <>
-            <button type="button" className="btn guide-btn" onClick={() => void ask('describe')}>
+            <button type="button" className="btn guide-btn" onClick={() => tap('describe')}>
               <span className="tag corner" aria-hidden="true">
                 01
               </span>
               <span className="label">{show(STR.describe, lang)}</span>
             </button>
-            <button type="button" className="btn guide-btn guide-read" onClick={() => void ask('read')}>
+            <button type="button" className="btn guide-btn guide-read" onClick={() => tap('read')}>
               <span className="tag corner" aria-hidden="true">
                 02
               </span>
@@ -226,7 +328,7 @@ export function Guide({ lang, verbosity, debug, onSettings }: Props) {
             <button
               type="button"
               className={`btn guide-btn ${paused ? 'guide-resume' : 'guide-pause'}`}
-              onClick={togglePause}
+              onClick={() => tap('pause')}
             >
               <span className="tag corner" aria-hidden="true">
                 03

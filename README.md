@@ -15,7 +15,37 @@ script are added in Phase 8.
 | 2     | Camera, guide screen, live regions, wake lock                     | Done  |
 | 3     | On-device detection, spatial alerts, vibration, debug boxes       | Done  |
 | 4     | `/api/describe` with Gemini; Describe and Read wired up           | Done  |
-| 5     | Voice commands, gestures, full Settings, privacy page             | Next  |
+| 5     | Voice commands, gestures, full Settings, privacy page             | Done  |
+| 6     | Installable app, offline shell, performance, low light            | Next  |
+
+## Using Eyeside without looking
+
+On the guide screen, besides the three big buttons (top: Describe, middle: Read, bottom: Pause/Start):
+
+| Gesture (anywhere)  | Does            |
+| ------------------- | --------------- |
+| Double tap          | Describe        |
+| Long press (0.6 s)  | Read            |
+| Two-finger tap      | Pause / Start   |
+
+Read and Pause act 0.3 s after a single tap, to tell it apart from a double tap; Describe acts at once.
+With TalkBack on, TalkBack keeps touches for itself, so use its own double tap on the buttons.
+
+**Voice commands** (Settings → Voice commands, off by default):
+
+| Say                                       | Does              |
+| ----------------------------------------- | ----------------- |
+| batao, kya hai, describe, what's ahead    | Describe          |
+| parho, read, read this                    | Read              |
+| ruko, stop, bas                           | Pause             |
+| chalo, start, shuru                       | Start             |
+| Urdu, English                             | Switch language   |
+| settings                                  | Open Settings     |
+
+They work in Urdu and English (Urdu script or Roman), pause while Eyeside is talking so it does not
+hear itself, and switch themselves off with a spoken message after three failures. On Android
+Chrome, speech recognition is done by Google's servers (so it needs internet), and some phones
+play a short beep each time listening restarts.
 
 ## Tuning detection on a phone
 

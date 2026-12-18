@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Guide } from './screens/Guide';
 import { Onboarding } from './screens/Onboarding';
+import { Privacy } from './screens/Privacy';
 import { SettingsScreen } from './screens/Settings';
 import { Start } from './screens/Start';
-import { vibrate } from './lib/haptics';
+import { setVibration, vibrate } from './lib/haptics';
 import { loadSettings, RATES, saveSettings, type Settings } from './lib/settings';
 import {
   configureSpeech,
@@ -14,16 +15,18 @@ import {
   type Spoken,
 } from './lib/speech';
 
-type Screen = 'start' | 'onboarding' | 'guide' | 'settings';
+type Screen = 'start' | 'onboarding' | 'guide' | 'settings' | 'privacy';
 
-function applySpeech(settings: Settings): void {
+/** Settings that the speech and vibration modules read directly. */
+function applyToModules(settings: Settings): void {
   configureSpeech({ lang: settings.lang, rate: RATES[settings.speed] });
+  setVibration(settings.vibration);
 }
 
 export default function App() {
   const [settings, setSettings] = useState<Settings>(() => {
     const loaded = loadSettings();
-    applySpeech(loaded);
+    applyToModules(loaded);
     return loaded;
   });
   const [screen, setScreen] = useState<Screen>('start');
@@ -50,11 +53,12 @@ export default function App() {
     else delete root.dataset.theme;
   }, [settings.contrast]);
 
-  // Speech is reconfigured right here, not in an effect, so a tap handler can switch language and speak at once.
+  // Applied right here, not in an effect, so a tap handler can change a setting and speak at once
+  // (new language, new speed, vibration back on for the confirming tap).
   const update = (patch: Partial<Settings>) => {
     const next = { ...settings, ...patch };
     saveSettings(next);
-    applySpeech(next);
+    applyToModules(next);
     setSettings(next);
   };
 
@@ -86,21 +90,22 @@ export default function App() {
           lang={settings.lang}
           verbosity={settings.verbosity}
           debug={settings.debug}
+          preview={settings.preview}
+          voice={settings.voice}
+          onLang={(lang) => update({ lang })}
           onSettings={() => setScreen('settings')}
         />
       )}
       {screen === 'settings' && (
         <SettingsScreen
-          lang={settings.lang}
-          contrast={settings.contrast}
-          debug={settings.debug}
-          onLang={(lang) => update({ lang })}
-          onContrast={(contrast) => update({ contrast })}
-          onDebug={(debug) => update({ debug })}
+          settings={settings}
+          onChange={update}
+          onPrivacy={() => setScreen('privacy')}
           onReplayIntro={() => setScreen('onboarding')}
           onBack={() => setScreen('guide')}
         />
       )}
+      {screen === 'privacy' && <Privacy lang={settings.lang} onBack={() => setScreen('settings')} />}
       <LiveRegions />
     </>
   );

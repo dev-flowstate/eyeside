@@ -52,11 +52,13 @@ interface Props {
   debug: boolean;
   preview: boolean;
   voice: boolean;
+  /** TalkBack owns touch: no gestures, and no waiting for a possible double tap. */
+  talkback: boolean;
   onLang: (lang: Lang) => void;
   onSettings: () => void;
 }
 
-export function Guide({ lang, verbosity, debug, preview, voice, onLang, onSettings }: Props) {
+export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang, onSettings }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const mainRef = useRef<HTMLElement>(null);
@@ -227,6 +229,12 @@ export function Guide({ lang, verbosity, debug, preview, voice, onLang, onSettin
    * would ask for the same thing.
    */
   const tap = (action: ButtonAction) => {
+    if (talkback) {
+      // TalkBack's own double tap is one activation; act at once.
+      if (action === 'pause') togglePause();
+      else void ask(action);
+      return;
+    }
     const now = performance.now();
     const isSecondTap = now - lastTapRef.current < DOUBLE_TAP_MS;
     lastTapRef.current = isSecondTap ? 0 : now; // a third tap starts a new pair
@@ -282,7 +290,7 @@ export function Guide({ lang, verbosity, debug, preview, voice, onLang, onSettin
 
   useEffect(() => {
     const main = mainRef.current;
-    if (!main) return;
+    if (!main || talkback) return;
     return attachGestures(main, {
       onLongPress: () => {
         vibrate('tap');
@@ -293,7 +301,7 @@ export function Guide({ lang, verbosity, debug, preview, voice, onLang, onSettin
         latest.current.togglePause();
       },
     });
-  }, []);
+  }, [talkback]);
 
   useEffect(() => {
     if (!voice) return;

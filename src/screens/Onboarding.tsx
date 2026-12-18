@@ -6,6 +6,7 @@ import { speak, stopSpeech, warnIfNoUrduVoice } from '../lib/speech';
 interface Props {
   lang: Lang;
   onLang: (lang: Lang) => void;
+  onTalkBack: (on: boolean) => void;
   /** Called after the camera explanation. The guide screen then asks for camera permission. */
   onDone: () => void;
 }
@@ -16,8 +17,8 @@ function speakIntro(lang: Lang): void {
   INTRO.forEach((line) => speak(line, 'system', lang));
 }
 
-export function Onboarding({ lang, onLang, onDone }: Props) {
-  const [step, setStep] = useState<'language' | 'intro' | 'camera'>('language');
+export function Onboarding({ lang, onLang, onTalkBack, onDone }: Props) {
+  const [step, setStep] = useState<'language' | 'talkback' | 'intro' | 'camera'>('language');
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -35,7 +36,17 @@ export function Onboarding({ lang, onLang, onDone }: Props) {
     stopSpeech();
     onLang(chosen);
     if (chosen === 'ur') warnIfNoUrduVoice();
-    speakIntro(chosen);
+    speak(STR.talkbackQuestion, 'system', chosen);
+    setStep('talkback');
+  };
+
+  // Asked before the long introduction, so that it is already read the right way: by TalkBack,
+  // or by Eyeside's own voice, never both at once.
+  const answerTalkBack = (on: boolean) => {
+    stopSpeech();
+    onTalkBack(on);
+    if (on) speak(STR.talkbackOn, 'system');
+    speakIntro(lang);
     setStep('intro');
   };
 
@@ -68,6 +79,22 @@ export function Onboarding({ lang, onLang, onDone }: Props) {
             EN
           </span>
           {LANG_NAMES.en}
+        </button>
+      </main>
+    );
+  }
+
+  if (step === 'talkback') {
+    return (
+      <main className="screen screen-fixed">
+        <h1 className="title" ref={headingRef} tabIndex={-1}>
+          {show(STR.talkbackTitle, lang)}
+        </h1>
+        <button type="button" className="btn btn-yellow btn-fill btn-giant" onClick={() => answerTalkBack(true)}>
+          {show(STR.yes, lang)}
+        </button>
+        <button type="button" className="btn btn-blue btn-fill btn-giant" onClick={() => answerTalkBack(false)}>
+          {show(STR.no, lang)}
         </button>
       </main>
     );

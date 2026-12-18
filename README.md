@@ -17,7 +17,30 @@ script are added in Phase 8.
 | 4     | `/api/describe` with Gemini; Describe and Read wired up           | Done  |
 | 5     | Voice commands, gestures, full Settings, privacy page             | Done  |
 | 6     | Installable app, offline shell, performance, low light            | Done  |
-| 7     | Accessibility pass with TalkBack, contrast, Urdu wording, bugs    | Next  |
+| 7     | Accessibility pass with TalkBack, contrast, Urdu wording, bugs    | Done  |
+| 8     | README, demo script, landing line for judges, final deploy        | Next  |
+
+## Accessibility
+
+**TalkBack.** Onboarding asks once, right after the language: *"Do you use TalkBack?"* (also in
+Settings as **Speaks with: Eyeside voice / TalkBack**). With TalkBack, Eyeside does not use its own
+voice at all, so the two never talk over each other: every line goes to the ARIA live regions and
+TalkBack reads it, hazards through the assertive region so they interrupt. The speech queue keeps
+the same pace and priorities. Gestures and the 0.3 s double-tap wait are off, since TalkBack owns
+touch. Without TalkBack, Eyeside speaks itself and still writes every line to the live regions.
+
+**Measured on every screen, in both themes** (390×780, Urdu), by a script that reads the rendered
+page: text contrast at least **9.9:1** everywhere (target 7:1), no text under 24 px, every button
+at least 64×64 px with a name, every piece of Urdu-script text inside `lang="ur"`. The three guide
+buttons are 32% of the screen height each.
+
+Also: real `<button>`s with names in the current language, focus moved to each new screen's
+heading, visible focus ring, `dir="rtl"` for Urdu, nothing shown only by colour (debug boxes are
+labelled in words), `prefers-reduced-motion` respected, a 30 ms tap buzz on every button.
+
+**Urdu wording.** Far is spoken as *"faasle par"* in Roman Urdu, because the English voice that
+reads Roman Urdu says *"door"* as the English word "door". "Person" is *آدمی (aadmi)* as the spec
+asks; *شخص (shakhs)* would be gender-neutral if preferred (`src/lib/i18n.ts`).
 
 ## Install and offline
 

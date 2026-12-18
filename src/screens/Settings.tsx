@@ -66,8 +66,15 @@ export function SettingsScreen({ settings, onChange, onReplayIntro, onPrivacy, o
   const verbosity = nextOf(VERBOSITIES, settings.verbosity);
   const contrast = nextOf(CONTRASTS, settings.contrast);
 
+  const speakWith = (talkback: boolean) => withValue(SETTING_NAMES.speakWith, talkback ? VALUES.talkback : VALUES.eyesideVoice);
+
   const rows: { line: Line; onPress: () => void }[] = [
     { line: STR.languageIs, onPress: switchLanguage },
+    {
+      line: speakWith(settings.talkback),
+      // Confirmed in the new mode: through TalkBack once switched to it, in Eyeside's voice once back.
+      onPress: () => change({ talkback: !settings.talkback }, speakWith(!settings.talkback)),
+    },
     {
       line: withValue(SETTING_NAMES.speed, SPEED_VALUE[settings.speed]),
       // Spoken at the new speed, since the change applies at once.

@@ -60,10 +60,28 @@ export const STR = {
   repeat: { en: 'Repeat', ur: 'دوبارہ سنیں', ro: 'Dobara sunein' },
   cameraExplain: {
     en: 'Eyeside needs the camera to see for you. Press the big button at the bottom. Chrome will then ask for camera permission: choose Allow. If you cannot find it, ask someone to help you this one time.',
-    ur: 'آئی سائیڈ کو آپ کے لیے دیکھنے کے لیے کیمرہ چاہیے۔ نیچے والا بڑا بٹن دبائیں۔ پھر کروم کیمرے کی اجازت مانگے گا، تو "Allow" یعنی "اجازت دیں" چنیں۔ اگر نہ ملے تو صرف اس ایک بار کسی سے مدد لے لیں۔',
-    ro: 'Eyeside ko aap ke liye dekhne ke liye camera chahiye. Neeche wala bara button dabayein. Phir Chrome camera ki ijazat maangega, to Allow yaani Ijazat dein chunein. Agar na mile to sirf is ek baar kisi se madad le lein.',
+    ur: 'آئی سائیڈ کو آپ کی آنکھ بننے کے لیے کیمرہ چاہیے۔ نیچے والا بڑا بٹن دبائیں۔ پھر کروم کیمرے کی اجازت مانگے گا، تو "Allow" یعنی "اجازت دیں" چنیں۔ اگر نہ ملے تو صرف اس ایک بار کسی سے مدد لے لیں۔',
+    ro: 'Eyeside ko aap ki aankh banne ke liye camera chahiye. Neeche wala bara button dabayein. Phir Chrome camera ki ijazat maangega, to Allow yaani Ijazat dein chunein. Agar na mile to sirf is ek baar kisi se madad le lein.',
   },
   turnOnCamera: { en: 'Turn on camera', ur: 'کیمرہ کھولیں', ro: 'Camera kholein' },
+  // Asked once, after the language. Spoken by both TalkBack and Eyeside this one time.
+  talkbackQuestion: {
+    en: 'Do you use TalkBack, the phone’s screen reader? Top button: yes. Bottom button: no.',
+    ur: 'کیا آپ ٹاک بیک استعمال کرتے ہیں، یعنی فون کا اسکرین ریڈر؟ ہاں کے لیے اوپر والا بٹن، نہیں کے لیے نیچے والا بٹن دبائیں۔',
+    ro: 'Kya aap TalkBack istemal karte hain, yaani phone ka screen reader? Haan ke liye ooper wala button, nahin ke liye neeche wala button dabayein.',
+  },
+  talkbackTitle: {
+    en: 'Do you use TalkBack?',
+    ur: 'کیا آپ ٹاک بیک استعمال کرتے ہیں؟',
+    ro: 'Kya aap TalkBack istemal karte hain?',
+  },
+  yes: { en: 'Yes', ur: 'ہاں', ro: 'Haan' },
+  no: { en: 'No', ur: 'نہیں', ro: 'Nahin' },
+  talkbackOn: {
+    en: 'Eyeside will speak through TalkBack.',
+    ur: 'آئی سائیڈ اب ٹاک بیک کے ذریعے بولے گا۔',
+    ro: 'Eyeside ab TalkBack ke zariye bolega.',
+  },
   noUrduVoice: {
     en: 'This phone has no Urdu voice, so Urdu will be spoken with an English voice. To fix this, install the Urdu voice in your phone’s text-to-speech settings.',
     ur: 'اس فون میں اردو آواز نہیں ملی، اس لیے اردو انگریزی آواز میں بولی جائے گی۔ بہتر آواز کے لیے فون کی ٹیکسٹ ٹو اسپیچ سیٹنگز میں اردو آواز انسٹال کریں۔',
@@ -122,9 +140,9 @@ export const STR = {
     ro: 'Abhi masroof hai, thori der baad dobara koshish karein.',
   },
   aiOffline: {
-    en: 'No internet. Describe and Read need the internet; live alerts still work.',
-    ur: 'انٹرنیٹ نہیں ہے۔ "بتاؤ" اور "پڑھو" کے لیے انٹرنیٹ چاہیے، لائیو الرٹ چلتے رہیں گے۔',
-    ro: 'Internet nahin hai. Batao aur Parho ke liye internet chahiye, live alert chalte rahenge.',
+    en: 'No internet. Describe and Read need the internet, but live alerts still work.',
+    ur: 'انٹرنیٹ نہیں ہے۔ "بتاؤ" اور "پڑھو" کے لیے انٹرنیٹ چاہیے، لیکن لائیو الرٹ چلتے رہیں گے۔',
+    ro: 'Internet nahin hai. Batao aur Parho ke liye internet chahiye, lekin live alert chalte rahenge.',
   },
   aiFailed: {
     en: 'Could not get an answer. Please try again.',
@@ -174,8 +192,8 @@ export const STR = {
   },
   privacyPhoto: {
     en: 'Only when you press Describe or Read, one photo goes through our server to Google’s Gemini AI for an answer. Our server does not log, save or keep it.',
-    ur: 'صرف "بتاؤ" یا "پڑھو" دبانے پر ایک تصویر ہمارے سرور کے ذریعے جواب کے لیے گوگل کے جیمنائی اے آئی کو جاتی ہے۔ ہمارا سرور اسے نہ لکھتا ہے، نہ محفوظ کرتا ہے، نہ رکھتا ہے۔',
-    ro: 'Sirf Batao ya Parho dabane par ek tasveer hamare server ke zariye jawab ke liye Google ke Gemini AI ko jaati hai. Hamara server use na likhta hai, na mehfooz karta hai, na rakhta hai.',
+    ur: 'صرف "بتاؤ" یا "پڑھو" دبانے پر ایک تصویر ہمارے سرور کے ذریعے جواب کے لیے گوگل کے جیمنائی اے آئی کو جاتی ہے۔ ہمارا سرور یہ تصویر نہ محفوظ کرتا ہے، نہ اپنے پاس رکھتا ہے۔',
+    ro: 'Sirf Batao ya Parho dabane par ek tasveer hamare server ke zariye jawab ke liye Google ke Gemini AI ko jaati hai. Hamara server yeh tasveer na mehfooz karta hai, na apne paas rakhta hai.',
   },
   privacyGoogle: {
     en: 'Google’s free-tier terms apply to that one photo, and Google may use it to improve its services.',
@@ -197,6 +215,7 @@ export const STR = {
 // ---------- Settings rows: "Name: value" ----------
 
 export const SETTING_NAMES = {
+  speakWith: { en: 'Speaks with', ur: 'کس آواز میں بولے', ro: 'Kis awaaz mein bole' },
   speed: { en: 'Speech speed', ur: 'بولنے کی رفتار', ro: 'Bolne ki raftaar' },
   verbosity: { en: 'How much it talks', ur: 'کتنا بولے', ro: 'Kitna bole' },
   contrast: { en: 'High contrast', ur: 'ہائی کنٹراسٹ', ro: 'High contrast' },
@@ -215,6 +234,8 @@ export const VALUES = {
   brief: { en: 'brief', ur: 'کم', ro: 'kam' },
   detailed: { en: 'detailed', ur: 'زیادہ', ro: 'zyada' },
   followPhone: { en: 'follows phone', ur: 'فون کے مطابق', ro: 'phone ke mutabiq' },
+  eyesideVoice: { en: 'Eyeside voice', ur: 'آئی سائیڈ کی آواز', ro: 'Eyeside ki awaaz' },
+  talkback: { en: 'TalkBack', ur: 'ٹاک بیک', ro: 'TalkBack' },
 } satisfies Record<string, Line>;
 
 export function withValue(name: Line, value: Line): Line {
@@ -230,7 +251,8 @@ export const DIRECTIONS: Record<Direction, Line> = {
 };
 
 export const DISTANCES: Record<Distance, Line> = {
-  far: { en: 'far', ur: 'دور', ro: 'door' },
+  // Not "door" in Roman Urdu: the English voice that reads Roman Urdu would say the English word "door".
+  far: { en: 'far', ur: 'دور', ro: 'faasle par' },
   near: { en: 'near', ur: 'قریب', ro: 'qareeb' },
   close: { en: 'close', ur: 'بالکل قریب', ro: 'bilkul qareeb' },
 };

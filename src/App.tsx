@@ -19,7 +19,7 @@ type Screen = 'start' | 'onboarding' | 'guide' | 'settings' | 'privacy';
 
 /** Settings that the speech and vibration modules read directly. */
 function applyToModules(settings: Settings): void {
-  configureSpeech({ lang: settings.lang, rate: RATES[settings.speed] });
+  configureSpeech({ lang: settings.lang, rate: RATES[settings.speed], screenReader: settings.talkback });
   setVibration(settings.vibration);
 }
 
@@ -84,6 +84,7 @@ export default function App() {
         <Onboarding
           lang={settings.lang}
           onLang={(lang) => update({ lang })}
+          onTalkBack={(talkback) => update({ talkback })}
           onDone={() => {
             update({ onboarded: true });
             setScreen('guide');
@@ -97,6 +98,7 @@ export default function App() {
           debug={settings.debug}
           preview={settings.preview}
           voice={settings.voice}
+          talkback={settings.talkback}
           onLang={(lang) => update({ lang })}
           onSettings={() => setScreen('settings')}
         />

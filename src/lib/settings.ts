@@ -8,6 +8,8 @@ export type Contrast = 'auto' | 'on' | 'off';
 
 export interface Settings {
   lang: Lang;
+  /** The user runs TalkBack: Eyeside speaks through it instead of with its own voice. */
+  talkback: boolean;
   speed: SpeechSpeed;
   verbosity: Verbosity;
   contrast: Contrast;
@@ -27,6 +29,7 @@ const KEY = 'eyeside.settings.v1';
 
 const DEFAULTS: Settings = {
   lang: 'ur',
+  talkback: false,
   speed: 'normal',
   verbosity: 'normal',
   contrast: 'auto',

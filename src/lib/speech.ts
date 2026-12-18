@@ -23,13 +23,15 @@ const synth: SpeechSynthesis | null = 'speechSynthesis' in window ? window.speec
 
 let lang: Lang = 'ur';
 let rate = 1;
+/** TalkBack mode: lines go only to the live regions and TalkBack reads them in its own voice. */
+let viaScreenReader = false;
 let urVoice: SpeechSynthesisVoice | null = null;
 let enVoice: SpeechSynthesisVoice | null = null;
 let voicesLoaded = false;
 let warnedNoUrdu = false;
 let queue: Item[] = [];
 // Holding the utterance here also stops Chrome garbage-collecting it before onend fires.
-let current: { item: Item; utterance: SpeechSynthesisUtterance; watchdog: number } | null = null;
+let current: { item: Item; token: object; utterance?: SpeechSynthesisUtterance; timer: number } | null = null;
 let cancelledAt = 0;
 let retryTimer = 0;
 let wasSpeaking = false;
@@ -51,9 +53,14 @@ export function unlockSpeech(): void {
   synth.speak(silent);
 }
 
-export function configureSpeech(options: { lang: Lang; rate: number }): void {
+export function configureSpeech(options: { lang: Lang; rate: number; screenReader: boolean }): void {
   lang = options.lang;
   rate = options.rate;
+  if (options.screenReader && !viaScreenReader) {
+    // Switching to TalkBack: stop Eyeside's own voice mid-sentence rather than talk over TalkBack.
+    synth?.cancel();
+  }
+  viaScreenReader = options.screenReader;
 }
 
 /** Resolves once the voice list is known, or after a short wait on phones that never send voiceschanged. */
@@ -86,12 +93,7 @@ export function warnIfNoUrduVoice(): void {
 }
 
 export function speak(line: Line, priority: Priority, inLang: Lang = lang): void {
-  const item: Item = { ...resolve(line, inLang), priority, at: Date.now() };
-  if (!synth) {
-    emit(item); // No speech engine: live regions and TalkBack still get the text.
-    return;
-  }
-  enqueue(item);
+  enqueue({ ...resolve(line, inLang), priority, at: Date.now() });
   if (current && RANK[priority] > RANK[current.item.priority]) cancelCurrent();
   next();
 }
@@ -148,6 +150,7 @@ function findVoice(voices: SpeechSynthesisVoice[], prefixes: string[]): SpeechSy
   return null;
 }
 
+/** TalkBack uses the same text-to-speech voices, so the Urdu / Roman Urdu choice applies to it too. */
 function resolve(line: Line, l: Lang): { text: string; lang: Lang } {
   if (l === 'en') return { text: line.en, lang: 'en' };
   if (urVoice) return { text: line.ur, lang: 'ur' };
@@ -161,17 +164,28 @@ function enqueue(item: Item): void {
   else queue.splice(i, 0, item);
 }
 
+function usesOwnVoice(): boolean {
+  return synth !== null && !viaScreenReader;
+}
+
 function cancelCurrent(): void {
-  if (!synth || !current) return;
-  clearTimeout(current.watchdog);
+  if (!current) return;
+  clearTimeout(current.timer);
   current = null;
-  synth.cancel();
-  cancelledAt = performance.now();
+  if (synth && usesOwnVoice()) {
+    synth.cancel();
+    cancelledAt = performance.now();
+  }
   notifySpeaking();
 }
 
+/** Roughly how long a screen reader takes to read a line, so the queue keeps the same pace. */
+function readingTimeMs(text: string): number {
+  return 600 + (text.length * 70) / rate;
+}
+
 function next(): void {
-  if (!synth || current) return;
+  if (current) return;
   const wait = cancelledAt + AFTER_CANCEL_MS - performance.now();
   if (wait > 0) {
     if (!retryTimer) {
@@ -189,25 +203,34 @@ function next(): void {
   const item = queue.shift();
   if (!item) return;
 
+  const token = {};
+  const finish = () => {
+    if (current?.token !== token) return;
+    clearTimeout(current.timer);
+    current = null;
+    next();
+    notifySpeaking();
+  };
+
+  if (!synth || !usesOwnVoice()) {
+    // TalkBack (or a browser with no speech) reads the live region; wait about as long as that takes.
+    current = { item, token, timer: window.setTimeout(finish, readingTimeMs(item.text)) };
+    emit(item);
+    notifySpeaking();
+    return;
+  }
+
   const utterance = new SpeechSynthesisUtterance(item.text);
   const voice = item.lang === 'ur' ? urVoice : enVoice;
   if (voice) utterance.voice = voice;
   utterance.lang = voice?.lang ?? (item.lang === 'ur' ? 'ur-PK' : 'en-US');
   utterance.rate = rate;
-
-  const finish = () => {
-    if (current?.utterance !== utterance) return;
-    clearTimeout(current.watchdog);
-    current = null;
-    next();
-    notifySpeaking();
-  };
   utterance.onend = finish;
   utterance.onerror = finish;
   // Some Android builds lose onend now and then; without this one lost event would silence every later alert.
   const watchdog = window.setTimeout(finish, 3000 + (item.text.length * 120) / rate);
 
-  current = { item, utterance, watchdog };
+  current = { item, token, utterance, timer: watchdog };
   emit(item);
   notifySpeaking();
   synth.speak(utterance);

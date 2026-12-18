@@ -1,0 +1,111 @@
+import { useEffect, useRef, useState } from 'react';
+import { LANG_NAMES, STR, show, type Lang, type Line } from '../lib/i18n';
+import { speak, stopSpeech, warnIfNoUrduVoice } from '../lib/speech';
+
+interface Props {
+  lang: Lang;
+  onLang: (lang: Lang) => void;
+  onDone: () => void;
+}
+
+const INTRO: Line[] = [STR.introWhat, STR.introSafety, STR.introPrivacy, STR.introHint];
+
+function speakIntro(lang: Lang): void {
+  INTRO.forEach((line) => speak(line, 'system', lang));
+}
+
+export function Onboarding({ lang, onLang, onDone }: Props) {
+  const [step, setStep] = useState<'language' | 'intro'>('language');
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    // The user has not chosen yet, so ask in both languages, each half in its own voice.
+    speak(STR.langPrompt, 'system', 'ur');
+    speak(STR.langPrompt, 'system', 'en');
+  }, []);
+
+  // Screen readers lose their place when a screen is swapped; put focus on the new heading.
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [step]);
+
+  const choose = (chosen: Lang) => {
+    stopSpeech();
+    onLang(chosen);
+    if (chosen === 'ur') warnIfNoUrduVoice();
+    speakIntro(chosen);
+    setStep('intro');
+  };
+
+  if (step === 'language') {
+    return (
+      <main className="screen screen-fixed">
+        <h1 className="sr-only" ref={headingRef} tabIndex={-1}>
+          <span lang="ur">{STR.chooseLanguage.ur}</span> / <span lang="en">{STR.chooseLanguage.en}</span>
+        </h1>
+        <button
+          type="button"
+          className="btn btn-primary btn-fill btn-giant"
+          lang="ur"
+          dir="rtl"
+          onClick={() => choose('ur')}
+        >
+          {LANG_NAMES.ur}
+        </button>
+        <button type="button" className="btn btn-fill btn-giant" lang="en" dir="ltr" onClick={() => choose('en')}>
+          {LANG_NAMES.en}
+        </button>
+      </main>
+    );
+  }
+
+  const other: Lang = lang === 'ur' ? 'en' : 'ur';
+
+  const repeat = () => {
+    stopSpeech();
+    speakIntro(lang);
+  };
+
+  const switchLanguage = () => {
+    stopSpeech();
+    onLang(other);
+    if (other === 'ur') warnIfNoUrduVoice();
+    speakIntro(other);
+  };
+
+  const finish = () => {
+    stopSpeech();
+    onDone();
+  };
+
+  return (
+    <main className="screen screen-fixed">
+      <div className="scroll">
+        <h1 className="title" ref={headingRef} tabIndex={-1} lang="en">
+          Eyeside
+        </h1>
+        <p>{show(STR.introWhat, lang)}</p>
+        <p className="callout">{show(STR.introSafety, lang)}</p>
+        <p>{show(STR.introPrivacy, lang)}</p>
+        <p>{show(STR.introHint, lang)}</p>
+      </div>
+      <div className="row">
+        <button type="button" className="btn" onClick={repeat}>
+          {show(STR.repeat, lang)}
+        </button>
+        <button
+          type="button"
+          className="btn"
+          lang={other}
+          dir={other === 'ur' ? 'rtl' : 'ltr'}
+          onClick={switchLanguage}
+        >
+          {LANG_NAMES[other]}
+        </button>
+      </div>
+      <button type="button" className="btn btn-primary btn-big" onClick={finish}>
+        {show(STR.next, lang)}
+      </button>
+    </main>
+  );
+}

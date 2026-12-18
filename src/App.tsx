@@ -1,0 +1,112 @@
+import { useEffect, useRef, useState } from 'react';
+import { Guide } from './screens/Guide';
+import { Onboarding } from './screens/Onboarding';
+import { Start } from './screens/Start';
+import { loadSettings, RATES, saveSettings, type Settings } from './lib/settings';
+import {
+  configureSpeech,
+  onSpoken,
+  unlockSpeech,
+  voicesReady,
+  warnIfNoUrduVoice,
+  type Spoken,
+} from './lib/speech';
+
+type Screen = 'start' | 'onboarding' | 'guide';
+
+function applySpeech(settings: Settings): void {
+  configureSpeech({ lang: settings.lang, rate: RATES[settings.speed] });
+}
+
+export default function App() {
+  const [settings, setSettings] = useState<Settings>(() => {
+    const loaded = loadSettings();
+    applySpeech(loaded);
+    return loaded;
+  });
+  const [screen, setScreen] = useState<Screen>('start');
+
+  useEffect(() => {
+    document.documentElement.lang = settings.lang;
+    document.documentElement.dir = settings.lang === 'ur' ? 'rtl' : 'ltr';
+  }, [settings.lang]);
+
+  // Speech is reconfigured right here, not in an effect, so a tap handler can switch language and speak at once.
+  const update = (patch: Partial<Settings>) => {
+    const next = { ...settings, ...patch };
+    saveSettings(next);
+    applySpeech(next);
+    setSettings(next);
+  };
+
+  const handleStart = () => {
+    unlockSpeech();
+    if (!settings.onboarded) {
+      setScreen('onboarding');
+      return;
+    }
+    setScreen('guide');
+    if (settings.lang === 'ur') void voicesReady().then(warnIfNoUrduVoice);
+  };
+
+  return (
+    <>
+      {screen === 'start' && <Start onStart={handleStart} />}
+      {screen === 'onboarding' && (
+        <Onboarding
+          lang={settings.lang}
+          onLang={(lang) => update({ lang })}
+          onDone={() => {
+            update({ onboarded: true });
+            setScreen('guide');
+          }}
+        />
+      )}
+      {screen === 'guide' && (
+        <Guide
+          lang={settings.lang}
+          onLang={(lang) => update({ lang })}
+          onReplayIntro={() => setScreen('onboarding')}
+        />
+      )}
+      <LiveRegions />
+    </>
+  );
+}
+
+/** Every spoken line also goes here as text, so TalkBack users get it too. Hazards use the assertive region. */
+function LiveRegions() {
+  const [polite, setPolite] = useState<(Spoken & { id: number }) | null>(null);
+  const [assertive, setAssertive] = useState<(Spoken & { id: number }) | null>(null);
+  const seq = useRef(0);
+
+  useEffect(
+    () =>
+      onSpoken((spoken) => {
+        const entry = { ...spoken, id: ++seq.current };
+        if (spoken.priority === 'hazard') setAssertive(entry);
+        else setPolite(entry);
+      }),
+    [],
+  );
+
+  // A fresh key replaces the node, so a repeated identical line is still announced.
+  return (
+    <>
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {polite && (
+          <p key={polite.id} lang={polite.lang}>
+            {polite.text}
+          </p>
+        )}
+      </div>
+      <div className="sr-only" aria-live="assertive" aria-atomic="true">
+        {assertive && (
+          <p key={assertive.id} lang={assertive.lang}>
+            {assertive.text}
+          </p>
+        )}
+      </div>
+    </>
+  );
+}

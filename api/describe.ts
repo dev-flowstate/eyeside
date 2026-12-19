@@ -43,9 +43,10 @@ function instruction(mode: Mode, lang: ReplyLang): string {
   return `You read text aloud for a blind person in Pakistan. Reply in ${LANGUAGE[lang]} only, under 60 words. If the photo shows a Pakistani bank note, say only its value, for example '${NOTE_EXAMPLE[lang]}'. If it shows a medicine box or strip, say the medicine name, strength, and expiry date if visible, and add '${DOCTOR_ADVICE[lang]}'. Otherwise read the main text exactly as written, Urdu or English, most important first. Never invent text you cannot see; if it is unreadable, say so and ask them to bring the camera closer.`;
 }
 
-/** Keeps answers fast. Gemini 2.5 takes a thinking budget; Gemini 3 and 4 take a level ("low" works on all of them). */
+/** Keeps answers fast. Gemini 2.5 takes a thinking budget; Gemini 3 and 4 take a level (Flash models accept "minimal"). */
 function thinkingConfig(model: string): Record<string, unknown> | undefined {
   if (/^gemini-2\.5/.test(model)) return { thinkingBudget: 0 };
+  if (/^gemini-[34].*flash/.test(model)) return { thinkingLevel: 'minimal' };
   if (/^gemini-[34]/.test(model)) return { thinkingLevel: 'low' };
   return undefined; // Older or unknown models: leave the model's default.
 }

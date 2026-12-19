@@ -12,7 +12,7 @@ import {
 import type { Detector } from '../lib/detector';
 import { attachGestures } from '../lib/gestures';
 import { vibrate } from '../lib/haptics';
-import { alertLine, STR, show, type Lang, type Line } from '../lib/i18n';
+import { alertLine, LANG_NAMES, STR, show, type Lang, type Line } from '../lib/i18n';
 import { clearOverlay, drawOverlay } from '../lib/overlay';
 import type { Verbosity } from '../lib/settings';
 import { placeAll, TUNING, type Placed } from '../lib/spatial';
@@ -318,6 +318,7 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
   };
 
   const problem = camera === 'starting' || camera === 'on' ? null : camera;
+  const otherLang: Lang = lang === 'ur' ? 'en' : 'ur';
 
   return (
     <>
@@ -340,6 +341,15 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
           >
             {caption?.text}
           </p>
+          <button
+            type="button"
+            className="btn icon-btn lang-btn"
+            lang={otherLang}
+            dir={otherLang === 'ur' ? 'rtl' : 'ltr'}
+            onClick={() => runCommand(otherLang === 'ur' ? 'urdu' : 'english')}
+          >
+            {LANG_NAMES[otherLang]}
+          </button>
           <button type="button" className="btn icon-btn" aria-label={show(STR.settings, lang)} onClick={onSettings}>
             <GearIcon />
           </button>

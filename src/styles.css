@@ -336,13 +336,6 @@ h1 {
   font-size: 44px;
 }
 
-/* Back on long screens: big, but leaves room for the list above it. */
-.btn-back {
-  flex: none;
-  min-height: 96px;
-  font-size: 40px;
-}
-
 /* A mono tag pinned in the button's corner, e.g. "UR" or "01". */
 .btn .corner {
   position: absolute;
@@ -350,19 +343,122 @@ h1 {
   inset-inline-start: 12px;
 }
 
-.settings-list {
+/* ---------- Screen header: Back first, where people look for it ---------- */
+
+.screen-head {
+  flex: none;
   display: flex;
-  flex-direction: column;
-  gap: var(--gap);
+  align-items: center;
+  gap: 14px;
 }
 
-/* Settings rows: tag at the start, value text after it. */
-.setting {
+.screen-head .title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.head-back {
+  flex: none;
   flex-direction: row;
-  justify-content: flex-start;
-  gap: 16px;
+  gap: 8px;
+  width: auto;
+  padding: 8px 20px 8px 14px;
   font-size: 28px;
+}
+
+/* ---------- Settings ---------- */
+
+.setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.setting-name {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+/* Every option is on screen at once; the chosen one is filled and ticked (not colour alone). */
+.choices {
+  display: flex;
+  gap: 10px;
+}
+
+.choice {
+  flex: 1 1 0;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  min-height: 72px;
+  padding: 8px 6px;
+  font-size: 24px;
+  line-height: 1.2;
+  text-align: center;
+  border-width: 3px;
+  box-shadow: 3px 3px 0 var(--line);
+}
+
+.choice:lang(en) {
+  text-transform: capitalize;
+}
+
+.choice[aria-pressed='true'] {
+  color: var(--primary-ink);
+  background: var(--primary);
+}
+
+.choice[aria-pressed='true']::before {
+  content: '✓';
+  font-size: 22px;
+  line-height: 1;
+}
+
+.setting-warn {
+  margin: -12px 0 22px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+/* Name at the start, its on/off switch at the end, like a phone's own settings. */
+.toggle {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 26px;
   text-align: start;
+  border-width: 3px;
+  box-shadow: 3px 3px 0 var(--line);
+}
+
+.switch {
+  flex: none;
+  min-width: 84px;
+  padding: 2px 12px;
+  font-size: 24px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--surface);
+  border: 3px solid var(--line);
+  border-radius: 999px;
+  text-transform: capitalize;
+}
+
+.toggle[aria-pressed='true'] .switch {
+  color: var(--sticker-ink);
+  background: var(--s-green);
+  border-color: var(--sticker-ink);
 }
 
 /* ---------- Guide screen ---------- */
@@ -455,6 +551,13 @@ h1 {
   height: 64px;
   padding: 0;
   box-shadow: none;
+}
+
+/* The other language's name, written in that language: one tap switches. */
+.lang-btn {
+  width: auto;
+  padding: 0 14px;
+  font-size: 26px;
 }
 
 /* See-through, so the camera picture shows; the tap area stays a full third of the screen.

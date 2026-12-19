@@ -230,6 +230,7 @@ export const STR = {
 // ---------- Settings rows: "Name: value" ----------
 
 export const SETTING_NAMES = {
+  language: { en: 'Language', ur: 'زبان', ro: 'Zabaan' },
   speakWith: { en: 'Speaks with', ur: 'کس آواز میں بولے', ro: 'Kis awaaz mein bole' },
   speed: { en: 'Speech speed', ur: 'بولنے کی رفتار', ro: 'Bolne ki raftaar' },
   verbosity: { en: 'How much it talks', ur: 'کتنا بولے', ro: 'Kitna bole' },

@@ -133,7 +133,14 @@ export default {
       // Newer Google keys start with "AQ." and are often Vertex AI express-mode keys, which the
       // AI Studio endpoint refuses ("API key not valid"). Same request, Vertex express endpoint.
       if (key.startsWith('AQ') && [400, 401, 403].includes(res.status)) {
-        console.error('AI Studio endpoint refused an AQ. key; trying Vertex AI express', res.status);
+        console.error('AI Studio endpoint refused an AQ. key in the header; trying it as ?key=', res.status);
+        res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${name}:generateContent?key=${encodeURIComponent(key)}`,
+          { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS), body },
+        );
+      }
+      if (key.startsWith('AQ') && [400, 401, 403].includes(res.status)) {
+        console.error('AI Studio endpoint refused an AQ. key; trying Vertex AI express', res.status, (await res.clone().text()).slice(0, 200));
         res = await call(`https://aiplatform.googleapis.com/v1/publishers/google/models/${name}:generateContent`);
       }
 

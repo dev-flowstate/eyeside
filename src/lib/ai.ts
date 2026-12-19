@@ -13,7 +13,7 @@ export type AiResult = { ok: true; text: string } | { ok: false; error: AiError 
  */
 export const PHOTO_LONG_SIDE: Record<AiMode, number> = { describe: 768, read: 1280 };
 
-const TIMEOUT_MS = 15_000;
+const TIMEOUT_MS = 30_000;
 
 function replyLanguage(lang: Lang): ReplyLang {
   if (lang === 'en') return 'en';

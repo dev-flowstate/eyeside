@@ -13,8 +13,8 @@ const LANGS: readonly string[] = ['ur', 'en', 'ur-roman'];
 const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
 const RATE_LIMIT = 10;
 const RATE_WINDOW_MS = 60_000;
-// Below the browser's 15 s timeout, so a slow answer still ends in a clean, spoken error.
-const GEMINI_TIMEOUT_MS = 12_000;
+// Below the browser's 30 s timeout, so a slow answer still ends in a clean, spoken error.
+const GEMINI_TIMEOUT_MS = 25_000;
 // Counts thinking tokens too: a small cap makes thinking models return an empty answer.
 // The prompts keep the spoken answer short (35 / 60 words).
 const MAX_OUTPUT_TOKENS = 1024;
@@ -131,6 +131,7 @@ export default {
         body,
       });
 
+    const started = Date.now();
     try {
       const name = encodeURIComponent(model);
       let res = await call(`https://generativelanguage.googleapis.com/v1beta/models/${name}:generateContent`);
@@ -166,9 +167,10 @@ export default {
         console.error('Gemini gave no text', candidate?.finishReason, data.promptFeedback?.blockReason);
         return reply({ error: 'failed' }, 502);
       }
+      console.log('Gemini answered', model, Date.now() - started, 'ms');
       return reply({ text });
     } catch (err) {
-      console.error('Gemini request failed', err instanceof Error ? err.name : 'unknown');
+      console.error('Gemini request failed', err instanceof Error ? err.name : 'unknown', Date.now() - started, 'ms');
       return reply({ error: 'failed' }, 502);
     }
   },

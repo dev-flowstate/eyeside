@@ -18,7 +18,7 @@ const GEMINI_TIMEOUT_MS = 25_000;
 // Counts thinking tokens too: a small cap makes thinking models return an empty answer.
 // The prompts keep the spoken answer short (35 / 60 words).
 const MAX_OUTPUT_TOKENS = 1024;
-const DEFAULT_MODEL = 'gemini-2.5-flash';
+const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
 const LANGUAGE: Record<ReplyLang, string> = {
   ur: 'Urdu written in Urdu script',

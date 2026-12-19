@@ -101,32 +101,40 @@ export default {
     }
 
     const thinking = thinkingConfig(model);
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+    const body = JSON.stringify({
+      systemInstruction: { parts: [{ text: instruction(input.mode, input.lang) }] },
+      contents: [
         {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: instruction(input.mode, input.lang) }] },
-            contents: [
-              {
-                role: 'user',
-                parts: [
-                  { inlineData: { mimeType: 'image/jpeg', data: input.image } },
-                  { text: input.mode === 'describe' ? 'What is in front of me?' : 'Read this for me.' },
-                ],
-              },
-            ],
-            generationConfig: {
-              temperature: 0.2,
-              maxOutputTokens: MAX_OUTPUT_TOKENS,
-              ...(thinking ? { thinkingConfig: thinking } : {}),
-            },
-          }),
+          role: 'user',
+          parts: [
+            { inlineData: { mimeType: 'image/jpeg', data: input.image } },
+            { text: input.mode === 'describe' ? 'What is in front of me?' : 'Read this for me.' },
+          ],
         },
-      );
+      ],
+      generationConfig: {
+        temperature: 0.2,
+        maxOutputTokens: MAX_OUTPUT_TOKENS,
+        ...(thinking ? { thinkingConfig: thinking } : {}),
+      },
+    });
+    const call = (url: string) =>
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+        body,
+      });
+
+    try {
+      const name = encodeURIComponent(model);
+      let res = await call(`https://generativelanguage.googleapis.com/v1beta/models/${name}:generateContent`);
+      // Newer Google keys start with "AQ." and are often Vertex AI express-mode keys, which the
+      // AI Studio endpoint refuses ("API key not valid"). Same request, Vertex express endpoint.
+      if (key.startsWith('AQ.') && [400, 401, 403].includes(res.status)) {
+        console.error('AI Studio endpoint refused an AQ. key; trying Vertex AI express', res.status);
+        res = await call(`https://aiplatform.googleapis.com/v1/publishers/google/models/${name}:generateContent`);
+      }
 
       if (res.status === 429) return reply({ error: 'busy' }, 429);
       if (!res.ok) {

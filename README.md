@@ -65,7 +65,7 @@ Open http://localhost:5173. `npm run build` type-checks and builds into `dist/`.
 2. **Add New → Project**, pick this repository, keep the detected **Vite** settings.
 3. **Settings → Environment Variables**, add (see [.env.example](.env.example)):
    - `GEMINI_API_KEY`: free key from https://aistudio.google.com → **Get API key**
-   - `GEMINI_MODEL`: a Flash model from AI Studio's list, e.g. `gemini-3.8-flash`
+   - `GEMINI_MODEL`: a Flash model from AI Studio's list, e.g. `gemini-3.5-flash-lite`
 4. **Deploy**. Every push to `main` redeploys; after changing variables, redeploy once
    (Deployments → ⋯ → Redeploy).
 

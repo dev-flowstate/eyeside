@@ -18,6 +18,7 @@ const GEMINI_TIMEOUT_MS = 12_000;
 // Counts thinking tokens too: a small cap makes thinking models return an empty answer.
 // The prompts keep the spoken answer short (35 / 60 words).
 const MAX_OUTPUT_TOKENS = 1024;
+const DEFAULT_MODEL = 'gemini-3.8-flash';
 
 const LANGUAGE: Record<ReplyLang, string> = {
   ur: 'Urdu written in Urdu script',
@@ -95,9 +96,12 @@ export default {
 
     // Pasted keys sometimes carry spaces, line breaks or quote marks; Google rejects those as "not valid".
     const key = process.env.GEMINI_API_KEY?.trim().replace(/^["']+|["']+$/g, '');
-    const model = process.env.GEMINI_MODEL;
-    if (!key || !model) {
-      console.error('GEMINI_API_KEY or GEMINI_MODEL is not set in the Vercel environment variables');
+    // Accept "models/gemini-…", stray spaces or quotes; anything that is not a model name falls back.
+    const rawModel = process.env.GEMINI_MODEL?.trim().replace(/^["']+|["']+$/g, '').replace(/^models\//, '');
+    const model = rawModel && /^gemini-[\w.-]+$/.test(rawModel) ? rawModel : DEFAULT_MODEL;
+    if (model !== rawModel) console.error('GEMINI_MODEL is not a Gemini model name; using', DEFAULT_MODEL);
+    if (!key) {
+      console.error('GEMINI_API_KEY is not set in the Vercel environment variables');
       return reply({ error: 'failed' }, 500);
     }
 

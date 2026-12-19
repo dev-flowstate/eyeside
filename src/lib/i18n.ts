@@ -74,9 +74,9 @@ export const STR = {
   turnOnCamera: { en: 'Turn on camera', ur: 'کیمرہ کھولیں', ro: 'Camera kholein' },
   // Asked once, after the language. Spoken by both TalkBack and Eyeside this one time.
   talkbackQuestion: {
-    en: 'Do you use TalkBack, the phone’s screen reader? Top button: yes. Bottom button: no.',
-    ur: 'کیا آپ ٹاک بیک استعمال کرتے ہیں، یعنی فون کا اسکرین ریڈر؟ ہاں کے لیے اوپر والا بٹن، نہیں کے لیے نیچے والا بٹن دبائیں۔',
-    ro: 'Kya aap TalkBack istemal karte hain, yaani phone ka screen reader? Haan ke liye ooper wala button, nahin ke liye neeche wala button dabayein.',
+    en: 'Do you use TalkBack, the phone’s screen reader? Choose yes only if TalkBack is on now, otherwise Eyeside will stay silent. Top button: yes. Bottom button: no.',
+    ur: 'کیا آپ ٹاک بیک استعمال کرتے ہیں، یعنی فون کا اسکرین ریڈر؟ ہاں صرف تب چنیں جب ٹاک بیک ابھی چل رہا ہو، ورنہ آئی سائیڈ خاموش رہے گا۔ ہاں کے لیے اوپر والا بٹن، نہیں کے لیے نیچے والا بٹن دبائیں۔',
+    ro: 'Kya aap TalkBack istemal karte hain, yaani phone ka screen reader? Haan sirf tab chunein jab TalkBack abhi chal raha ho, warna Eyeside khamosh rahega. Haan ke liye ooper wala button, nahin ke liye neeche wala button dabayein.',
   },
   talkbackTitle: {
     en: 'Do you use TalkBack?',
@@ -84,6 +84,13 @@ export const STR = {
     ro: 'Kya aap TalkBack istemal karte hain?',
   },
   yes: { en: 'Yes', ur: 'ہاں', ro: 'Haan' },
+  // Under the Yes button and on the Settings row: TalkBack mode mutes Eyeside's own voice.
+  talkbackOnly: { en: 'Only if TalkBack is on', ur: 'صرف اگر ٹاک بیک چل رہا ہو', ro: 'Sirf agar TalkBack chal raha ho' },
+  talkbackSilent: {
+    en: 'Eyeside is silent unless TalkBack is on.',
+    ur: 'ٹاک بیک بند ہو تو آئی سائیڈ خاموش رہتا ہے۔',
+    ro: 'TalkBack band ho to Eyeside khamosh rehta hai.',
+  },
   no: { en: 'No', ur: 'نہیں', ro: 'Nahin' },
   talkbackOn: {
     en: 'Eyeside will speak through TalkBack.',

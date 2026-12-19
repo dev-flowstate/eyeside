@@ -554,3 +554,9 @@ h1 {
     scroll-behavior: auto !important;
   }
 }
+
+/* A short warning line inside a big button, e.g. under "Yes" on the TalkBack question. */
+.btn-hint {
+  font-size: 28px;
+  font-weight: 700;
+}

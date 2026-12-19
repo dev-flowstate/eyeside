@@ -92,6 +92,7 @@ export function Onboarding({ lang, onLang, onTalkBack, onDone }: Props) {
         </h1>
         <button type="button" className="btn btn-yellow btn-fill btn-giant" onClick={() => answerTalkBack(true)}>
           {show(STR.yes, lang)}
+          <span className="btn-hint">{show(STR.talkbackOnly, lang)}</span>
         </button>
         <button type="button" className="btn btn-blue btn-fill btn-giant" onClick={() => answerTalkBack(false)}>
           {show(STR.no, lang)}

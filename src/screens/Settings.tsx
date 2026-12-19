@@ -66,7 +66,13 @@ export function SettingsScreen({ settings, onChange, onReplayIntro, onPrivacy, o
   const verbosity = nextOf(VERBOSITIES, settings.verbosity);
   const contrast = nextOf(CONTRASTS, settings.contrast);
 
-  const speakWith = (talkback: boolean) => withValue(SETTING_NAMES.speakWith, talkback ? VALUES.talkback : VALUES.eyesideVoice);
+  const speakWith = (talkback: boolean): Line => {
+    if (!talkback) return withValue(SETTING_NAMES.speakWith, VALUES.eyesideVoice);
+    // Easy to pick by mistake: without TalkBack running, this mode means the app says nothing.
+    const line = withValue(SETTING_NAMES.speakWith, VALUES.talkback);
+    const note = STR.talkbackSilent;
+    return { en: `${line.en}. ${note.en}`, ur: `${line.ur}۔ ${note.ur}`, ro: `${line.ro}. ${note.ro}` };
+  };
 
   const rows: { line: Line; onPress: () => void }[] = [
     { line: STR.languageIs, onPress: switchLanguage },

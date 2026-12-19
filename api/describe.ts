@@ -93,7 +93,8 @@ export default {
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
     if (rateLimited(ip, Date.now())) return reply({ error: 'busy' }, 429);
 
-    const key = process.env.GEMINI_API_KEY;
+    // Pasted keys sometimes carry spaces, line breaks or quote marks; Google rejects those as "not valid".
+    const key = process.env.GEMINI_API_KEY?.trim().replace(/^["']+|["']+$/g, '');
     const model = process.env.GEMINI_MODEL;
     if (!key || !model) {
       console.error('GEMINI_API_KEY or GEMINI_MODEL is not set in the Vercel environment variables');
@@ -131,7 +132,7 @@ export default {
       let res = await call(`https://generativelanguage.googleapis.com/v1beta/models/${name}:generateContent`);
       // Newer Google keys start with "AQ." and are often Vertex AI express-mode keys, which the
       // AI Studio endpoint refuses ("API key not valid"). Same request, Vertex express endpoint.
-      if (key.startsWith('AQ.') && [400, 401, 403].includes(res.status)) {
+      if (key.startsWith('AQ') && [400, 401, 403].includes(res.status)) {
         console.error('AI Studio endpoint refused an AQ. key; trying Vertex AI express', res.status);
         res = await call(`https://aiplatform.googleapis.com/v1/publishers/google/models/${name}:generateContent`);
       }

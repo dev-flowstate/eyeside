@@ -258,13 +258,33 @@ export function withValue(name: Line, value: Line): Line {
   return { en: `${name.en}: ${value.en}`, ur: `${name.ur}: ${value.ur}`, ro: `${name.ro}: ${value.ro}` };
 }
 
-// ---------- Live alerts: "Chair, ahead, near" / "Kursi, saamne, qareeb" ----------
+// ---------- Live alerts: "Chair, 11 o'clock, 3 steps" / "Kursi, gyarah baje, teen qadam" ----------
 
 export const DIRECTIONS: Record<Direction, Line> = {
-  left: { en: 'left', ur: 'بائیں', ro: 'baayen' },
-  ahead: { en: 'ahead', ur: 'سامنے', ro: 'saamne' },
-  right: { en: 'right', ur: 'دائیں', ro: 'daayen' },
+  9: { en: "9 o'clock", ur: 'نو بجے', ro: 'nau baje' },
+  10: { en: "10 o'clock", ur: 'دس بجے', ro: 'das baje' },
+  11: { en: "11 o'clock", ur: 'گیارہ بجے', ro: 'gyarah baje' },
+  12: { en: "12 o'clock", ur: 'بارہ بجے', ro: 'baarah baje' },
+  1: { en: "1 o'clock", ur: 'ایک بجے', ro: 'aik baje' },
+  2: { en: "2 o'clock", ur: 'دو بجے', ro: 'do baje' },
+  3: { en: "3 o'clock", ur: 'تین بجے', ro: 'teen baje' },
 };
+
+/** Short form for the on-screen dial. */
+export const CLOCK_SHORT: Record<Direction, string> = { 9: '9', 10: '10', 11: '11', 12: '12', 1: '1', 2: '2', 3: '3' };
+
+const UR_NUMBERS = ['', 'ایک', 'دو', 'تین', 'چار', 'پانچ', 'چھ', 'سات', 'آٹھ', 'نو', 'دس', 'گیارہ', 'بارہ', 'تیرہ', 'چودہ', 'پندرہ'];
+const RO_NUMBERS = ['', 'aik', 'do', 'teen', 'chaar', 'paanch', 'chhe', 'saat', 'aath', 'nau', 'das', 'gyarah', 'baarah', 'terah', 'chaudah', 'pandrah'];
+
+/** "3 steps" / "تین قدم" / "teen qadam". */
+export function stepsLine(steps: number): Line {
+  const n = Math.max(1, Math.min(UR_NUMBERS.length - 1, Math.round(steps)));
+  return {
+    en: n === 1 ? '1 step' : `${n} steps`,
+    ur: `${UR_NUMBERS[n]} قدم`,
+    ro: `${RO_NUMBERS[n]} qadam`,
+  };
+}
 
 export const DISTANCES: Record<Distance, Line> = {
   // Not "door" in Roman Urdu: the English voice that reads Roman Urdu would say the English word "door".
@@ -358,10 +378,10 @@ export const OBJECTS: Record<string, Line> = {
   toothbrush: { en: 'Toothbrush', ur: 'ٹوتھ برش', ro: 'Toothbrush' },
 };
 
-/** "Chair, ahead, near" in every form. */
-export function alertLine(label: string, direction: Direction, distance: Distance): Line {
+/** "Chair, 11 o'clock, 3 steps" in every form. A close person or vehicle also says "close". */
+export function alertLine(label: string, direction: Direction, steps: number, hazard = false): Line {
   const name = OBJECTS[label] ?? { en: label, ur: label, ro: label };
-  const parts = [name, DIRECTIONS[direction], DISTANCES[distance]];
+  const parts = [name, DIRECTIONS[direction], ...(hazard ? [DISTANCES.close] : []), stepsLine(steps)];
   return {
     en: parts.map((p) => p.en).join(', '),
     ur: parts.map((p) => p.ur).join('، '),

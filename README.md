@@ -18,7 +18,7 @@ Built for **Banao Express 2026** (72-hour buildathon, Pakistan).
 
 | Feature | How |
 | --- | --- |
-| **Live guide** | On-device object detection (COCO-SSD, TensorFlow.js, WebGL) about 3 times a second. Spoken alerts like *"کرسی، سامنے، قریب"* / *"Chair, ahead, near"*. |
+| **Live guide** | On-device object detection (COCO-SSD, TensorFlow.js, WebGL) about 3 times a second. Spoken alerts like *"کرسی، گیارہ بجے، تین قدم"* / *"Chair, 11 o'clock, 3 steps"*. |
 | **Smart announcing** | Speaks only what is new, closer, or has moved; people, vehicles and close objects first; never two lines at once; a close person or vehicle interrupts. Calm in crowds (tested on real street video). |
 | **Vibration** | Near: short buzz. Close: double. Person or vehicle close: long triple. A 30 ms tap on every button. |
 | **Describe** | One photo to Google's Gemini; two sentences, obstacles first, with clock directions and steps. |
@@ -38,8 +38,10 @@ Phone camera (1280×720)
                                     (api/describe.ts: key stays here, image never logged)
 ```
 
-- **Direction:** box centre in the left / middle / right third of the frame.
-- **Distance:** box height as a share of the frame: over 60% close, over 30% near, else far.
+- **Direction:** clock position from the box centre's angle in the camera's view (about 60°, so 11, 12 or 1 o'clock; 30° per hour). Tunable with `?fov=`.
+- **Steps:** distance from box height and the object's usual real height (a person 1.65 m, a chair 0.9 m), in 0.7 m steps.
+- **Describe:** the phone sends what it measured (object, clock position, steps) with the photo, and Gemini is told to use those positions.
+- **Urgency:** box height as a share of the frame: over 60% close, over 30% near, else far.
 - **Announcer:** an object must show in 2 of the last 3 frames; 4 s cooldown per kind of object
   (1.5 s for a close person or vehicle); "moved away" only counts after 2 s, so a crowd does not
   re-trigger every frame.

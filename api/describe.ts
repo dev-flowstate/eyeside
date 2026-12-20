@@ -36,9 +36,26 @@ const DOCTOR_ADVICE: Record<ReplyLang, string> = {
   'ur-roman': 'Doctor ki hidayat ke mutabiq istemal karein',
 };
 
-function instruction(mode: Mode, lang: ReplyLang): string {
+interface Seen {
+  label: string;
+  clock: number;
+  steps: number;
+}
+
+const CLOCKS = [9, 10, 11, 12, 1, 2, 3];
+
+/** How to place things in the photo on the clock, and what the phone already measured. */
+function positionGuide(seen: Seen[]): string {
+  const rules =
+    'Give every position as a clock direction from the walker and a rough distance in steps. The photo shows only about 60 degrees, from about 11 o\'clock at its left edge to about 1 o\'clock at its right edge: something in the left third of the photo is at 11 o\'clock, the middle third is 12 o\'clock, the right third is 1 o\'clock. Only use 12 o\'clock for things in the middle third. Something at the very edge or cut off by the edge may be at 10 or 2 o\'clock.';
+  if (!seen.length) return rules;
+  const list = seen.map((s) => `${s.label} at ${s.clock} o'clock, about ${s.steps} steps`).join('; ');
+  return `${rules} The phone measured these objects in this photo: ${list}. Use exactly these clock directions and steps for them (name them in the reply language), and use the photo for anything else.`;
+}
+
+function instruction(mode: Mode, lang: ReplyLang, seen: Seen[]): string {
   if (mode === 'describe') {
-    return `You are the eyes of a blind person in Pakistan who is walking. Look at the photo from their phone camera. Reply in ${LANGUAGE[lang]} only. Use at most 2 short sentences, under 35 words. First say any danger or obstacle in their path: steps, stairs, open drains, holes, kerbs, wet floor, vehicles, people very close, doors, walls. Give positions as clock directions from the walker (12 o'clock is straight ahead) and rough distance in steps. Then say the most useful thing about the place. Do not describe colours or decoration unless useful. Do not guess people's identity, age, race or emotions. If the image is too dark or blurry, say so in one sentence and ask them to point the camera again.`;
+    return `You are the eyes of a blind person in Pakistan who is walking. Look at the photo from their phone camera. Reply in ${LANGUAGE[lang]} only. Use at most 2 short sentences, under 35 words. First say any danger or obstacle in their path: steps, stairs, open drains, holes, kerbs, wet floor, vehicles, people very close, doors, walls. ${positionGuide(seen)} Then say the most useful thing about the place. Do not describe colours or decoration unless useful. Do not guess people's identity, age, race or emotions. If the image is too dark or blurry, say so in one sentence and ask them to point the camera again.`;
   }
   return `You read text aloud for a blind person in Pakistan. Reply in ${LANGUAGE[lang]} only, under 60 words. If the photo shows a Pakistani bank note, say only its value, for example '${NOTE_EXAMPLE[lang]}'. If it shows a medicine box or strip, say the medicine name, strength, and expiry date if visible, and add '${DOCTOR_ADVICE[lang]}'. Otherwise read the main text exactly as written, Urdu or English, most important first. Never invent text you cannot see; if it is unreadable, say so and ask them to bring the camera closer.`;
 }
@@ -65,14 +82,27 @@ function rateLimited(ip: string, now: number): boolean {
   return entry.count > RATE_LIMIT;
 }
 
-function parse(body: unknown): { mode: Mode; lang: ReplyLang; image: string } | null {
+/** Optional detections from the phone. Anything malformed is dropped, never trusted as text. */
+function parseSeen(raw: unknown): Seen[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 8).flatMap((item): Seen[] => {
+    if (typeof item !== 'object' || item === null) return [];
+    const { label, clock, steps } = item as Record<string, unknown>;
+    if (typeof label !== 'string' || !/^[a-z ]{1,20}$/.test(label)) return [];
+    if (typeof clock !== 'number' || !CLOCKS.includes(clock)) return [];
+    if (typeof steps !== 'number' || !Number.isInteger(steps) || steps < 1 || steps > 30) return [];
+    return [{ label, clock, steps }];
+  });
+}
+
+function parse(body: unknown): { mode: Mode; lang: ReplyLang; image: string; seen: Seen[] } | null {
   if (typeof body !== 'object' || body === null) return null;
-  const { mode, lang, image } = body as Record<string, unknown>;
+  const { mode, lang, image, seen } = body as Record<string, unknown>;
   if (typeof mode !== 'string' || !MODES.includes(mode)) return null;
   if (typeof lang !== 'string' || !LANGS.includes(lang)) return null;
   if (typeof image !== 'string' || !image || image.length * 0.75 > MAX_IMAGE_BYTES) return null;
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(image)) return null;
-  return { mode: mode as Mode, lang: lang as ReplyLang, image };
+  return { mode: mode as Mode, lang: lang as ReplyLang, image, seen: parseSeen(seen) };
 }
 
 function reply(body: Record<string, string>, status = 200): Response {
@@ -107,7 +137,7 @@ export default {
 
     const thinking = thinkingConfig(model);
     const body = JSON.stringify({
-      systemInstruction: { parts: [{ text: instruction(input.mode, input.lang) }] },
+      systemInstruction: { parts: [{ text: instruction(input.mode, input.lang, input.seen) }] },
       contents: [
         {
           role: 'user',

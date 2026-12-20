@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { askAi, PHOTO_LONG_SIDE, type AiError, type AiMode } from '../lib/ai';
+import { askAi, PHOTO_LONG_SIDE, type AiError, type AiMode, type Seen } from '../lib/ai';
 import { Announcer } from '../lib/announcer';
 import {
   CameraError,
@@ -71,6 +71,8 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
   const askingRef = useRef(false);
   // Bumped on pause or leaving, so an answer that arrives late is not spoken.
   const askIdRef = useRef(0);
+  /** The latest detections and when they were made, for Describe and the on-screen dial. */
+  const latestRef = useRef<{ at: number; items: Placed[] }>({ at: 0, items: [] });
   const lastTapRef = useRef(0);
   const pendingTapRef = useRef(0);
   const active = !paused && !hidden;
@@ -120,6 +122,7 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
             busy = false;
             if (cancelled) return;
             const items = placeAll(found, video.videoWidth, video.videoHeight);
+            latestRef.current = { at: performance.now(), items };
             if (overlay) drawOverlay(overlay, video, items);
             announce(announcer, items, now, verbosity, askingRef.current);
 
@@ -205,7 +208,16 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
     stopSpeech();
     speak(STR.looking, 'answer');
 
-    const result = await askAi(mode, lang, frame.base64);
+    // Positions measured on the phone, so the AI names real clock directions, not a guess.
+    const latest = latestRef.current;
+    const seen: Seen[] =
+      mode === 'describe' && performance.now() - latest.at < 1500
+        ? [...latest.items]
+            .sort((a, b) => b.priority - a.priority)
+            .slice(0, 8)
+            .map((item) => ({ label: item.label, clock: item.direction, steps: item.steps }))
+        : [];
+    const result = await askAi(mode, lang, frame.base64, seen);
     if (id !== askIdRef.current) return; // paused or left while waiting
     // Ordinary alerts can resume now: they still wait until the answer below has been spoken.
     askingRef.current = false;
@@ -401,7 +413,7 @@ function announce(announcer: Announcer, items: Placed[], now: number, verbosity:
   const toSay = asking || isSpeaking() ? due.filter((item) => item.hazard) : due;
   announcer.markSaid(toSay, now);
   for (const item of toSay) {
-    speak(alertLine(item.label, item.direction, item.distance), item.hazard ? 'hazard' : 'alert');
+    speak(alertLine(item.label, item.direction, item.steps, item.hazard), item.hazard ? 'hazard' : 'alert');
     vibrate(item.hazard ? 'hazard' : item.distance);
   }
 }

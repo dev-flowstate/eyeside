@@ -9,9 +9,9 @@ export function EyeIcon({ className }: { className?: string }) {
         strokeWidth="3.5"
         strokeLinejoin="round"
       />
-      <circle cx="24" cy="24" r="8.5" fill="var(--primary)" />
-      <path d="M24 24V17.5" stroke="var(--primary-ink)" strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="24" cy="24" r="1.8" fill="var(--primary-ink)" />
+      <circle cx="24" cy="24" r="8.5" fill="var(--brand, #ffd60a)" />
+      <path d="M24 24V17.5" stroke="#111113" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="24" cy="24" r="1.8" fill="#111113" />
     </svg>
   );
 }

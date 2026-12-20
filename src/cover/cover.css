@@ -1,0 +1,95 @@
+html,
+body {
+  width: 1600px;
+  height: 1000px;
+  overflow: hidden;
+}
+
+.cover {
+  width: 1600px;
+  height: 1000px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 44px 72px;
+}
+
+.cover-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cover-wordmark {
+  width: 220px;
+  margin: 0;
+}
+
+.cover-links {
+  display: flex;
+  gap: 44px;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.cover-pill {
+  padding: 12px 28px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--primary-ink);
+  background: var(--primary);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+
+.cover-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  text-align: center;
+}
+
+.cover-eye {
+  width: 560px;
+  color: var(--ink);
+}
+
+.cover-title {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 76px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.cover-muted {
+  color: #8a8a8a; /* decoration line on a cover image, as in the reference */
+}
+
+.cover-ur {
+  margin: 0;
+  font-size: 36px;
+  line-height: 1.8;
+}
+
+.cover-pill-big {
+  padding: 14px 34px;
+  font-size: 26px;
+}
+
+.cover-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 20px;
+  color: var(--muted);
+}
+
+/* The lines are spans; without this, the :lang(en) body font would replace the serif on each. */
+.cover-title span {
+  font-family: inherit;
+  line-height: inherit;
+}

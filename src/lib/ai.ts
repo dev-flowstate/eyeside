@@ -20,21 +20,14 @@ function replyLanguage(lang: Lang): ReplyLang {
   return hasUrduVoice() ? 'ur' : 'ur-roman';
 }
 
-/** What the phone's own detector measured in this frame: the AI is told to use these positions. */
-export interface Seen {
-  label: string;
-  clock: number;
-  steps: number;
-}
-
 /** Sends one JPEG frame (base64, no data: prefix) to /api/describe. Never throws. */
-export async function askAi(mode: AiMode, lang: Lang, image: string, seen: Seen[] = []): Promise<AiResult> {
+export async function askAi(mode: AiMode, lang: Lang, image: string): Promise<AiResult> {
   if (!navigator.onLine) return { ok: false, error: 'offline' };
   try {
     const res = await fetch('/api/describe', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode, lang: replyLanguage(lang), image, seen: seen.slice(0, 8) }),
+      body: JSON.stringify({ mode, lang: replyLanguage(lang), image }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (res.status === 429) return { ok: false, error: 'busy' };

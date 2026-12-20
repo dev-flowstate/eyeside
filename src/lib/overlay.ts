@@ -29,11 +29,7 @@ export function drawOverlay(canvas: HTMLCanvasElement, video: HTMLVideoElement, 
   ctx.lineWidth = 2;
   ctx.setLineDash([10, 8]);
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-  // Where the clock hour changes: every 30 degrees from the centre, at 15, 45 and 75 degrees.
-  const edges = [-75, -45, -15, 15, 45, 75]
-    .map((deg) => 0.5 + deg / TUNING.fovDegrees)
-    .filter((share) => share > 0 && share < 1);
-  for (const edge of edges) {
+  for (const edge of [TUNING.leftEdge, TUNING.rightEdge]) {
     const x = offsetX + edge * videoWidth * scale;
     ctx.beginPath();
     ctx.moveTo(x, 0);
@@ -54,7 +50,7 @@ export function drawOverlay(canvas: HTMLCanvasElement, video: HTMLVideoElement, 
     ctx.strokeRect(left, top, w * scale, h * scale);
 
     // The label spells everything out, so the colours are never the only information.
-    const text = `${item.label} ${Math.round(item.score * 100)}% · ${item.direction} o'clock · ${item.steps} steps · h ${Math.round((h / videoHeight) * 100)}%`;
+    const text = `${item.label} ${Math.round(item.score * 100)}% · ${item.direction} · ${item.distance} · h ${Math.round((h / videoHeight) * 100)}%`;
     const labelTop = Math.max(0, top - 26);
     ctx.fillStyle = colour;
     ctx.fillRect(left, labelTop, ctx.measureText(text).width + 12, 26);

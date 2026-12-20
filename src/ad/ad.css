@@ -1,0 +1,146 @@
+/* The ad: a quiet gallery page. Big serif lines, lots of air, one black pill. */
+
+.ad {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 16px;
+  padding: max(20px, env(safe-area-inset-top)) clamp(20px, 5vw, 64px) max(20px, env(safe-area-inset-bottom));
+}
+
+.ad-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  background: var(--ink);
+  transition: width 0.4s ease;
+}
+
+.ad-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ad-wordmark {
+  width: clamp(130px, 18vw, 200px);
+  margin: 0;
+}
+
+.ad-try,
+.ad-btn {
+  width: auto;
+  padding: 12px 28px;
+  font-size: 22px;
+  text-decoration: none;
+}
+
+.ad-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.ad-scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.ad-eye {
+  display: block;
+  width: min(64vw, 440px);
+  color: var(--ink);
+}
+
+.ad-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ad-title {
+  margin: 0;
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 7vw, 86px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.ad-title-hero {
+  font-size: clamp(72px, 15vw, 160px);
+}
+
+.ad-sub {
+  margin: 0;
+  max-width: 32ch;
+  font-size: clamp(22px, 2.6vw, 30px);
+  line-height: 1.35;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+.ad-quotes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* What Eyeside would say, as a black speech pill. */
+.ad-chip {
+  padding: 10px 24px;
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 600;
+  color: var(--primary-ink);
+  background: var(--primary);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+
+.ad-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.ad-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.ad-enter {
+  animation: ad-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes ad-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

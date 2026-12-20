@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { askAi, PHOTO_LONG_SIDE, type AiError, type AiMode, type Seen } from '../lib/ai';
+import { askAi, PHOTO_LONG_SIDE, type AiError, type AiMode } from '../lib/ai';
 import { Announcer } from '../lib/announcer';
 import {
   CameraError,
@@ -9,8 +9,7 @@ import {
   stopCamera,
   type CameraProblem,
 } from '../lib/camera';
-import { Dial } from '../components/Dial';
-import type { Detection, Detector } from '../lib/detector';
+import type { Detector } from '../lib/detector';
 import { attachGestures } from '../lib/gestures';
 import { vibrate } from '../lib/haptics';
 import { alertLine, LANG_NAMES, STR, show, type Lang, type Line } from '../lib/i18n';
@@ -26,35 +25,11 @@ type ButtonAction = 'describe' | 'read' | 'pause';
 
 /** About 3 detections a second: enough to walk by, light on battery and heat. */
 const DETECT_EVERY_MS = 330;
+/** Two taps this close together, anywhere, mean Describe. */
+const DOUBLE_TAP_MS = 300;
 /** Check brightness on every 3rd detection (about once a second); warn at most this often. */
 const BRIGHTNESS_EVERY_N_FRAMES = 3;
 const DARK_REPEAT_MS = 20_000;
-
-/**
- * ?demo in the address: no camera, sample objects move around the dial. For a laptop with no
- * camera (judges, screenshots). Nothing is spoken about them and Describe/Read stay off.
- */
-const DEMO = new URLSearchParams(window.location.search).has('demo');
-
-function demoItems(t: number): Placed[] {
-  const W = 720;
-  const H = 1280;
-  const box = (label: string, across: number, heightShare: number): Detection => {
-    const h = heightShare * H;
-    const w = h * 0.45;
-    return { label, score: 0.9, bbox: [across * W - w / 2, H * 0.55 - h / 2, w, h] };
-  };
-  const s = t / 1000;
-  return placeAll(
-    [
-      box('person', 0.5 + 0.32 * Math.sin(s / 2.2), 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(s / 3))),
-      box('chair', 0.18, 0.28),
-      box('car', 0.86, 0.12),
-    ],
-    W,
-    H,
-  );
-}
 
 const PROBLEM_TEXT: Record<CameraProblem, Line> = {
   denied: STR.cameraDenied,
@@ -92,14 +67,12 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
   const [camera, setCamera] = useState<CameraState>('starting');
   const [attempt, setAttempt] = useState(0);
   const [caption, setCaption] = useState<Spoken | null>(null);
-  /** What the dial shows: the latest detections. */
-  const [seenNow, setSeenNow] = useState<Placed[]>([]);
   // While Describe/Read waits for the AI, ordinary live alerts hold off (hazards still cut in).
   const askingRef = useRef(false);
   // Bumped on pause or leaving, so an answer that arrives late is not spoken.
   const askIdRef = useRef(0);
-  /** The latest detections and when they were made, for Describe and the on-screen dial. */
-  const latestRef = useRef<{ at: number; items: Placed[] }>({ at: 0, items: [] });
+  const lastTapRef = useRef(0);
+  const pendingTapRef = useRef(0);
   const active = !paused && !hidden;
 
   useEffect(() => onSpoken(setCaption), []);
@@ -110,21 +83,14 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
+  useEffect(() => () => clearTimeout(pendingTapRef.current), []);
+
   // Camera, detection and wake lock run only while guiding and visible. Pausing, hiding the tab
   // or leaving this screen stops all three; coming back starts them again.
   useEffect(() => {
     const video = videoRef.current;
     const overlay = overlayRef.current;
     if (!active || !video) return;
-    if (DEMO) {
-      setCamera('on');
-      setCaption({ text: 'Demo: sample objects, no camera', lang: 'en', priority: 'system' });
-      const timer = window.setInterval(() => setSeenNow(demoItems(performance.now())), 330);
-      return () => {
-        window.clearInterval(timer);
-        setSeenNow([]);
-      };
-    }
     let cancelled = false;
     // Turned off if detection fails or the camera is lost; the rest of this run stays as it is.
     let detecting = true;
@@ -154,8 +120,6 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
             busy = false;
             if (cancelled) return;
             const items = placeAll(found, video.videoWidth, video.videoHeight);
-            latestRef.current = { at: performance.now(), items };
-            setSeenNow(items);
             if (overlay) drawOverlay(overlay, video, items);
             announce(announcer, items, now, verbosity, askingRef.current);
 
@@ -219,7 +183,6 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
       stopCamera(video);
       allowScreenOff();
       if (overlay) clearOverlay(overlay);
-      setSeenNow([]);
       askIdRef.current += 1;
       askingRef.current = false;
     };
@@ -242,16 +205,7 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
     stopSpeech();
     speak(STR.looking, 'answer');
 
-    // Positions measured on the phone, so the AI names real clock directions, not a guess.
-    const latest = latestRef.current;
-    const seen: Seen[] =
-      mode === 'describe' && performance.now() - latest.at < 1500
-        ? [...latest.items]
-            .sort((a, b) => b.priority - a.priority)
-            .slice(0, 8)
-            .map((item) => ({ label: item.label, clock: item.direction, steps: item.steps }))
-        : [];
-    const result = await askAi(mode, lang, frame.base64, seen);
+    const result = await askAi(mode, lang, frame.base64);
     if (id !== askIdRef.current) return; // paused or left while waiting
     // Ordinary alerts can resume now: they still wait until the answer below has been spoken.
     askingRef.current = false;
@@ -269,10 +223,34 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
     }
   };
 
-  /** The three big buttons act at once on every tap: no waiting to see if a second tap follows. */
+  /**
+   * The three big buttons. Two taps within 300 ms anywhere mean Describe, so Read and Pause wait
+   * that long before acting, in case a second tap is coming. Describe acts at once: a second tap
+   * would ask for the same thing.
+   */
   const tap = (action: ButtonAction) => {
-    if (action === 'pause') togglePause();
-    else void ask(action);
+    if (talkback) {
+      // TalkBack's own double tap is one activation; act at once.
+      if (action === 'pause') togglePause();
+      else void ask(action);
+      return;
+    }
+    const now = performance.now();
+    const isSecondTap = now - lastTapRef.current < DOUBLE_TAP_MS;
+    lastTapRef.current = isSecondTap ? 0 : now; // a third tap starts a new pair
+    clearTimeout(pendingTapRef.current);
+    if (isSecondTap) {
+      if (!askingRef.current) void ask('describe');
+      return;
+    }
+    if (action === 'describe') {
+      void ask('describe');
+      return;
+    }
+    pendingTapRef.current = window.setTimeout(
+      () => (action === 'read' ? void ask('read') : togglePause()),
+      DOUBLE_TAP_MS,
+    );
   };
 
   const runCommand = (command: Command) => {
@@ -365,48 +343,49 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
           </p>
           <button
             type="button"
-            className="btn icon-btn lang-btn"
+            className="btn pill icon-btn lang-btn"
             lang={otherLang}
             dir={otherLang === 'ur' ? 'rtl' : 'ltr'}
             onClick={() => runCommand(otherLang === 'ur' ? 'urdu' : 'english')}
           >
             {LANG_NAMES[otherLang]}
           </button>
-          <button type="button" className="btn icon-btn" aria-label={show(STR.settings, lang)} onClick={onSettings}>
+          <button type="button" className="btn pill icon-btn" aria-label={show(STR.settings, lang)} onClick={onSettings}>
             <GearIcon />
           </button>
         </div>
 
         {problem ? (
           <>
-            <p className="note problem">{show(PROBLEM_TEXT[problem], lang)}</p>
+            <p className="note note-paper problem">{show(PROBLEM_TEXT[problem], lang)}</p>
             <button type="button" className="btn btn-primary btn-big" onClick={retry}>
               {show(STR.tryAgain, lang)}
             </button>
-            {(problem === 'not-found' || problem === 'unsupported') && (
-              <a className="btn btn-second" href="/?demo">
-                {show(STR.seeDemo, lang)}
-              </a>
-            )}
           </>
         ) : (
           <>
-            <button type="button" className="btn guide-btn guide-describe" onClick={() => tap('describe')}>
-              <Dial items={seenNow} lang={lang} paused={paused || camera !== 'on'} />
+            <button type="button" className="btn guide-btn" onClick={() => tap('describe')}>
+              <span className="tag corner" aria-hidden="true">
+                01
+              </span>
               <span className="label">{show(STR.describe, lang)}</span>
             </button>
-            <div className="guide-row">
-              <button type="button" className="btn guide-btn guide-read" onClick={() => tap('read')}>
-                <span className="label">{show(STR.read, lang)}</span>
-              </button>
-              <button
-                type="button"
-                className={`btn guide-btn ${paused ? 'guide-resume' : 'guide-pause'}`}
-                onClick={() => tap('pause')}
-              >
-                <span className="label">{show(paused ? STR.resume : STR.pause, lang)}</span>
-              </button>
-            </div>
+            <button type="button" className="btn guide-btn guide-read" onClick={() => tap('read')}>
+              <span className="tag corner" aria-hidden="true">
+                02
+              </span>
+              <span className="label">{show(STR.read, lang)}</span>
+            </button>
+            <button
+              type="button"
+              className={`btn guide-btn ${paused ? 'guide-resume' : 'guide-pause'}`}
+              onClick={() => tap('pause')}
+            >
+              <span className="tag corner" aria-hidden="true">
+                03
+              </span>
+              <span className="label">{show(paused ? STR.resume : STR.pause, lang)}</span>
+            </button>
           </>
         )}
       </main>
@@ -422,7 +401,7 @@ function announce(announcer: Announcer, items: Placed[], now: number, verbosity:
   const toSay = asking || isSpeaking() ? due.filter((item) => item.hazard) : due;
   announcer.markSaid(toSay, now);
   for (const item of toSay) {
-    speak(alertLine(item.label, item.direction, item.steps, item.hazard), item.hazard ? 'hazard' : 'alert');
+    speak(alertLine(item.label, item.direction, item.distance), item.hazard ? 'hazard' : 'alert');
     vibrate(item.hazard ? 'hazard' : item.distance);
   }
 }

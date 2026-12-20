@@ -1,28 +1,25 @@
-/** The Eyeside eye: an almond eye whose yellow iris carries a clock hand pointing to 12. */
-export function EyeIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <path
-        d="M4 24C11 12.5 37 12.5 44 24C37 35.5 11 35.5 4 24Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3.5"
-        strokeLinejoin="round"
-      />
-      <circle cx="24" cy="24" r="8.5" fill="var(--brand, #ffd60a)" />
-      <path d="M24 24V17.5" stroke="#111113" strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="24" cy="24" r="1.8" fill="#111113" />
-    </svg>
-  );
-}
+// "EYESIDE" drawn as a 5x7 dot matrix in inline SVG: a display face with no font download.
+const GLYPHS: Record<string, string[]> = {
+  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+  Y: ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
+  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+  I: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '#####'],
+  D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+};
+
+const WORD = 'EYESIDE';
+const WIDTH = WORD.length * 6 - 1;
+
+const DOTS = [...WORD].flatMap((letter, i) =>
+  GLYPHS[letter].flatMap((row, y) => [...row].flatMap((cell, x) => (cell === '#' ? [[i * 6 + x + 0.5, y + 0.5]] : []))),
+);
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={className} role="img" aria-label="Eyeside" lang="en" dir="ltr">
-      <EyeIcon className="wordmark-icon" />
-      <span className="wordmark-text" aria-hidden="true">
-        Eyeside
-      </span>
-    </span>
+    <svg className={className} viewBox={`0 0 ${WIDTH} 7`} role="img" aria-label="Eyeside">
+      {DOTS.map(([cx, cy]) => (
+        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={0.44} fill="currentColor" />
+      ))}
+    </svg>
   );
 }

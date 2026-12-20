@@ -32,10 +32,6 @@ export const STR = {
     ro: 'Un logon ke liye rehnuma jo dekh nahin sakte. WhatsApp link se khulta hai aur Urdu bolta hai.',
   },
 
-  // The two buttons on the Start screen: one tap picks the language and starts.
-  startInUrdu: { en: 'Start in Urdu', ur: 'اردو میں شروع کریں', ro: 'Urdu mein shuru karein' },
-  startInEnglish: { en: 'Start in English', ur: 'انگریزی میں شروع کریں', ro: 'English mein shuru karein' },
-
   // ---------- Onboarding ----------
   chooseLanguage: {
     en: 'Choose language',
@@ -49,9 +45,9 @@ export const STR = {
     ro: 'Urdu ke liye ooper wala button dabayein.',
   },
   introWhat: {
-    en: 'Eyeside tells you what is around you. Hold your phone with the back camera facing ahead. Eyeside will say what is in front of you, its clock direction, with 12 o\'clock straight ahead, and how many steps away it is. Press Describe to hear about the whole scene. Press Read to hear writing, bank notes and medicine boxes.',
-    ur: 'آئی سائیڈ آپ کو بتاتا ہے کہ آپ کے آس پاس کیا ہے۔ فون کو اس طرح پکڑیں کہ پچھلا کیمرہ سامنے کی طرف ہو۔ آئی سائیڈ بتائے گا کہ سامنے کیا ہے، گھڑی کے حساب سے کس طرف ہے، بارہ بجے بالکل سامنے، اور کتنے قدم دور ہے۔ پورا منظر سننے کے لیے "بتاؤ" دبائیں۔ لکھائی، نوٹ اور دوائی کے ڈبے سننے کے لیے "پڑھو" دبائیں۔',
-    ro: 'Eyeside aap ko batata hai ke aap ke aas paas kya hai. Phone ko is tarah pakrein ke pichhla camera saamne ki taraf ho. Eyeside batayega ke saamne kya hai, ghari ke hisaab se kis taraf hai, baarah baje bilkul saamne, aur kitne qadam door hai. Poora manzar sunne ke liye Batao dabayein. Likhai, note aur dawai ke dabbe sunne ke liye Parho dabayein.',
+    en: 'Eyeside tells you what is around you. Hold your phone with the back camera facing ahead. Eyeside will say what is in front of you, which side it is on, and how close it is. Press Describe to hear about the whole scene. Press Read to hear writing, bank notes and medicine boxes.',
+    ur: 'آئی سائیڈ آپ کو بتاتا ہے کہ آپ کے آس پاس کیا ہے۔ فون کو اس طرح پکڑیں کہ پچھلا کیمرہ سامنے کی طرف ہو۔ آئی سائیڈ بتائے گا کہ سامنے کیا ہے، کس طرف ہے، اور کتنا قریب ہے۔ پورا منظر سننے کے لیے "بتاؤ" دبائیں۔ لکھائی، نوٹ اور دوائی کے ڈبے سننے کے لیے "پڑھو" دبائیں۔',
+    ro: 'Eyeside aap ko batata hai ke aap ke aas paas kya hai. Phone ko is tarah pakrein ke pichhla camera saamne ki taraf ho. Eyeside batayega ke saamne kya hai, kis taraf hai, aur kitna qareeb hai. Poora manzar sunne ke liye Batao dabayein. Likhai, note aur dawai ke dabbe sunne ke liye Parho dabayein.',
   },
   introSafety: {
     en: 'Eyeside is a helper. Keep using your cane or a guide.',
@@ -68,13 +64,6 @@ export const STR = {
     ur: 'آگے بڑھنے کے لیے نیچے والا بڑا بٹن دبائیں۔ اس کے اوپر "دوبارہ سنیں" کا بٹن ہے۔',
     ro: 'Aage barhne ke liye neeche wala bara button dabayein. Us ke ooper Dobara sunein ka button hai.',
   },
-  // Last line of the single introduction screen, which also turns the camera on.
-  introStart: {
-    en: 'Press the big yellow button to turn on the camera. Chrome will then ask for camera permission: choose Allow. If you use TalkBack, press the button at the very bottom instead. The Repeat button is at the top.',
-    ur: 'کیمرہ کھولنے کے لیے بڑا پیلا بٹن دبائیں۔ پھر کروم کیمرے کی اجازت مانگے گا، تو "Allow" یعنی "اجازت دیں" چنیں۔ اگر آپ ٹاک بیک استعمال کرتے ہیں تو سب سے نیچے والا بٹن دبائیں۔ "دوبارہ سنیں" کا بٹن اوپر ہے۔',
-    ro: 'Camera kholne ke liye bara peela button dabayein. Phir Chrome camera ki ijazat maangega, to Allow yaani Ijazat dein chunein. Agar aap TalkBack istemal karte hain to sab se neeche wala button dabayein. Dobara sunein ka button ooper hai.',
-  },
-  withTalkBack: { en: 'Turn on with TalkBack', ur: 'ٹاک بیک کے ساتھ کھولیں', ro: 'TalkBack ke saath kholein' },
   next: { en: 'Next', ur: 'آگے', ro: 'Aage' },
   repeat: { en: 'Repeat', ur: 'دوبارہ سنیں', ro: 'Dobara sunein' },
   cameraExplain: {
@@ -83,8 +72,6 @@ export const STR = {
     ro: 'Eyeside ko aap ki aankh banne ke liye camera chahiye. Neeche wala bara button dabayein. Phir Chrome camera ki ijazat maangega, to Allow yaani Ijazat dein chunein. Agar na mile to sirf is ek baar kisi se madad le lein.',
   },
   turnOnCamera: { en: 'Turn on camera', ur: 'کیمرہ کھولیں', ro: 'Camera kholein' },
-  // On a computer with no camera: opens ?demo, where sample objects move around the dial.
-  seeDemo: { en: 'See a demo without a camera', ur: 'کیمرے کے بغیر نمونہ دیکھیں', ro: 'Camere ke baghair namoona dekhein' },
   // Asked once, after the language. Spoken by both TalkBack and Eyeside this one time.
   talkbackQuestion: {
     en: 'Do you use TalkBack, the phone’s screen reader? Choose yes only if TalkBack is on now, otherwise Eyeside will stay silent. Top button: yes. Bottom button: no.',
@@ -271,33 +258,13 @@ export function withValue(name: Line, value: Line): Line {
   return { en: `${name.en}: ${value.en}`, ur: `${name.ur}: ${value.ur}`, ro: `${name.ro}: ${value.ro}` };
 }
 
-// ---------- Live alerts: "Chair, 11 o'clock, 3 steps" / "Kursi, gyarah baje, teen qadam" ----------
+// ---------- Live alerts: "Chair, ahead, near" / "Kursi, saamne, qareeb" ----------
 
 export const DIRECTIONS: Record<Direction, Line> = {
-  9: { en: "9 o'clock", ur: 'نو بجے', ro: 'nau baje' },
-  10: { en: "10 o'clock", ur: 'دس بجے', ro: 'das baje' },
-  11: { en: "11 o'clock", ur: 'گیارہ بجے', ro: 'gyarah baje' },
-  12: { en: "12 o'clock", ur: 'بارہ بجے', ro: 'baarah baje' },
-  1: { en: "1 o'clock", ur: 'ایک بجے', ro: 'aik baje' },
-  2: { en: "2 o'clock", ur: 'دو بجے', ro: 'do baje' },
-  3: { en: "3 o'clock", ur: 'تین بجے', ro: 'teen baje' },
+  left: { en: 'left', ur: 'بائیں', ro: 'baayen' },
+  ahead: { en: 'ahead', ur: 'سامنے', ro: 'saamne' },
+  right: { en: 'right', ur: 'دائیں', ro: 'daayen' },
 };
-
-/** Short form for the on-screen dial. */
-export const CLOCK_SHORT: Record<Direction, string> = { 9: '9', 10: '10', 11: '11', 12: '12', 1: '1', 2: '2', 3: '3' };
-
-const UR_NUMBERS = ['', 'ایک', 'دو', 'تین', 'چار', 'پانچ', 'چھ', 'سات', 'آٹھ', 'نو', 'دس', 'گیارہ', 'بارہ', 'تیرہ', 'چودہ', 'پندرہ'];
-const RO_NUMBERS = ['', 'aik', 'do', 'teen', 'chaar', 'paanch', 'chhe', 'saat', 'aath', 'nau', 'das', 'gyarah', 'baarah', 'terah', 'chaudah', 'pandrah'];
-
-/** "3 steps" / "تین قدم" / "teen qadam". */
-export function stepsLine(steps: number): Line {
-  const n = Math.max(1, Math.min(UR_NUMBERS.length - 1, Math.round(steps)));
-  return {
-    en: n === 1 ? '1 step' : `${n} steps`,
-    ur: `${UR_NUMBERS[n]} قدم`,
-    ro: `${RO_NUMBERS[n]} qadam`,
-  };
-}
 
 export const DISTANCES: Record<Distance, Line> = {
   // Not "door" in Roman Urdu: the English voice that reads Roman Urdu would say the English word "door".
@@ -391,10 +358,10 @@ export const OBJECTS: Record<string, Line> = {
   toothbrush: { en: 'Toothbrush', ur: 'ٹوتھ برش', ro: 'Toothbrush' },
 };
 
-/** "Chair, 11 o'clock, 3 steps" in every form. A close person or vehicle also says "close". */
-export function alertLine(label: string, direction: Direction, steps: number, hazard = false): Line {
+/** "Chair, ahead, near" in every form. */
+export function alertLine(label: string, direction: Direction, distance: Distance): Line {
   const name = OBJECTS[label] ?? { en: label, ur: label, ro: label };
-  const parts = [name, DIRECTIONS[direction], ...(hazard ? [DISTANCES.close] : []), stepsLine(steps)];
+  const parts = [name, DIRECTIONS[direction], DISTANCES[distance]];
   return {
     en: parts.map((p) => p.en).join(', '),
     ur: parts.map((p) => p.ur).join('، '),

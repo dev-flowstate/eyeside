@@ -5,7 +5,6 @@ import { Privacy } from './screens/Privacy';
 import { SettingsScreen } from './screens/Settings';
 import { Start } from './screens/Start';
 import { setVibration, vibrate } from './lib/haptics';
-import { prefetchGuide } from './lib/prefetch';
 import { loadSettings, RATES, saveSettings, type Settings } from './lib/settings';
 import {
   configureSpeech,
@@ -31,9 +30,6 @@ export default function App() {
     return loaded;
   });
   const [screen, setScreen] = useState<Screen>('start');
-
-  // Download the detector and model while the Start screen is up.
-  useEffect(() => prefetchGuide(), []);
 
   useEffect(() => {
     document.documentElement.lang = settings.lang;
@@ -66,9 +62,8 @@ export default function App() {
     setSettings(next);
   };
 
-  const handleStart = (lang: Settings['lang']) => {
+  const handleStart = () => {
     unlockSpeech();
-    if (lang !== settings.lang) update({ lang });
     // Start the 5 MB model download now: on a first visit it overlaps the spoken introduction,
     // so the guide is ready sooner. Failures are reported later, by the guide screen.
     void import('./lib/detector')
@@ -79,7 +74,7 @@ export default function App() {
       return;
     }
     setScreen('guide');
-    if (lang === 'ur') void voicesReady().then(warnIfNoUrduVoice);
+    if (settings.lang === 'ur') void voicesReady().then(warnIfNoUrduVoice);
   };
 
   return (

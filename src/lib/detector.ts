@@ -42,14 +42,16 @@ export function forgetDetector(): void {
 }
 
 async function create(): Promise<Detector> {
-  // Shapes go to the shaders as uniforms, so one compiled shader serves every input size. Without
-  // this, the first camera frame (a different size from COCO-SSD's own 300x300 warm-up) compiled a
-  // second set of shaders and froze the screen, buttons included, for seconds on a phone.
-  tf.env().set('WEBGL_USE_SHAPES_UNIFORMS', true);
   if (!(await tf.setBackend('webgl'))) throw new Error('WebGL is not available');
   await tf.ready();
-  // load() also runs one warm-up pass, which compiles the shaders before the app says "Ready".
   const model = await load({ base: 'lite_mobilenet_v2' });
+
+  // The first run compiles the WebGL shaders, which takes seconds on a phone. Do it now,
+  // before the app says "Ready", rather than on the first real camera frame. Some shaders
+  // depend on the input size, so use the usual camera frame: 720p held upright.
+  const blank = tf.zeros([1280, 720, 3], 'int32') as tf.Tensor3D;
+  await model.detect(blank);
+  blank.dispose();
 
   return {
     async detect(video) {

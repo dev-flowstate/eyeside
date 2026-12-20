@@ -1,43 +1,33 @@
 /* =====================================================================
-   Eyeside: clean light design with soft motion.
-   Default: near-black, warm white text, one yellow for the main action.
-   High contrast (Settings, or automatic when the phone asks for more contrast): pure black,
-   white rules, the same yellow.
-   Every text/background pair below is 7:1 or better.
+   Eyeside: "quiet gallery" design.
+   Default: soft grey paper, black ink, thin column rules, elegant serif titles, black pill buttons,
+   dot-matrix art. High contrast: black and yellow (Settings, or automatic when the phone asks for
+   dark / more contrast). Every text/background pair below is 7:1 or better.
    ===================================================================== */
 
-/* Light, minimal look (Dec 2026): grey canvas, white and pastel panels framed by solid black rules,
-   black text everywhere. Black on every panel colour is 13:1 or better. */
 :root {
-  /* Clean, airy look (Dec 2026): soft grey canvas, white rounded cards, frosted glass, one blue accent.
-     Text pairs stay 7:1 or better; big targets everywhere. */
-  --bg: #f5f5f7;
-  --surface: #ffffff;
-  --surface-2: #e8e8ed;
-  --ink: #1d1d1f; /* 16:1 on white */
-  --muted: #48484c; /* 9:1 on white, 8.4:1 on --bg */
-  --line: rgba(29, 29, 31, 0.1);
-  --line-strong: rgba(29, 29, 31, 0.18);
-  --primary: #0058b8; /* white text 7:1 */
-  --primary-ink: #ffffff;
-  --brand: #ffcc00; /* the eye's iris */
-  --focus: #0071e3;
-  --glass: rgba(255, 255, 255, 0.78);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.07);
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --preview-opacity: 0.6;
+  /* Gallery theme */
+  --bg: #f2f2f0; /* soft grey paper */
+  --surface: #fff; /* button face */
+  --ink: #111; /* 17:1 on paper */
+  --muted: #474747; /* secondary text, 8:1 on paper */
+  --line: #111; /* borders */
+  --rule: rgba(17, 17, 17, 0.07); /* column rules, decoration only */
+  --primary: #111;
+  --primary-ink: #fff; /* 19:1 on --primary */
+  --focus: #1f3fe0;
+  --preview-opacity: 1;
 
-  --far: #0a84ff;
-  --near: #ffcc00;
-  --close: #ff9500;
-  --hazard: #ff3b30;
-
-  --border: 0px;
-  --radius: 28px;
+  --border: 2px;
+  --radius: 24px;
+  --shadow: 0 14px 34px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08);
+  --shadow-pressed: 0 4px 10px rgba(0, 0, 0, 0.12);
   --gap: 14px;
-  --pad: 18px;
+  --pad: 16px;
 
-  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+  --font-display: 'Didot', 'Bodoni 72', 'Noto Serif Display', 'Noto Serif', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'Roboto Mono', 'Droid Sans Mono', 'Cascadia Mono', Consolas, monospace;
   --font-ur: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', 'Noto Sans Arabic', serif;
   color-scheme: light;
 }
@@ -46,40 +36,34 @@
 :root[data-theme='contrast'] {
   --bg: #000;
   --surface: #000;
-  --surface-2: #000;
   --ink: #fff; /* 21:1 */
-  --muted: #fff;
   --line: #fff;
-  --line-strong: #fff;
+  --rule: transparent;
+  --primary: #ffe14d;
+  --primary-ink: #000; /* 16:1 */
   --focus: #00e5ff;
-  --border: 3px;
-  --preview-opacity: 0.35;
-  --primary: #ffd60a;
-  --primary-ink: #000;
-  --glass: #000;
+  --preview-opacity: 0.45; /* dimmed camera behind black/yellow */
+  --muted: #fff;
   --shadow: none;
+  --shadow-pressed: none;
   color-scheme: dark;
 }
 
-/* High contrast, automatic: the phone asks for more contrast (unless Settings says off). */
-@media (prefers-contrast: more) {
+/* High contrast, automatic: the phone is in dark mode or asks for more contrast (unless Settings says paper). */
+@media (prefers-color-scheme: dark), (prefers-contrast: more) {
   :root:not([data-theme='paper']) {
     --bg: #000;
     --surface: #000;
-    --surface-2: #000;
     --ink: #fff;
-    --muted: #fff;
     --line: #fff;
-    --line-strong: #fff;
-    --focus: #00e5ff;
-    --border: 3px;
-    --preview-opacity: 0.35;
-    --primary: #ffd60a;
+    --rule: transparent;
+    --primary: #ffe14d;
     --primary-ink: #000;
-    --tint-blue: #000;
-    --tint-pink: #000;
-    --tint-green: #000;
-    --tint-cream: #000;
+    --focus: #00e5ff;
+  --preview-opacity: 0.45; /* dimmed camera behind black/yellow */
+    --muted: #fff;
+    --shadow: none;
+    --shadow-pressed: none;
     color-scheme: dark;
   }
 }
@@ -99,7 +83,10 @@ body {
 }
 
 body {
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: linear-gradient(to right, var(--rule) 1px, transparent 1px);
+  background-size: calc(100% / 6) 100%;
+  background-position: calc(100% / 12) 0;
   color: var(--ink);
   font-family: var(--font);
   font-size: 24px;
@@ -110,11 +97,6 @@ body {
 button {
   font: inherit;
   color: inherit;
-}
-
-a.btn {
-  text-decoration: none;
-  text-align: center;
 }
 
 /* Nastaliq script needs much taller lines than Latin text. */
@@ -147,20 +129,12 @@ a.btn {
   height: 100dvh;
 }
 
-/* On a wide screen (a judge's laptop), keep the phone-shaped column in the middle. */
-@media (min-width: 720px) {
-  .screen,
-  .guide {
-    max-width: 560px;
-    margin-inline: auto;
-  }
-}
-
 .scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 4px 2px;
+  /* Room for hard shadows and tape, which draw outside their boxes. */
+  padding: 14px 10px 10px 4px;
 }
 
 .row {
@@ -179,47 +153,11 @@ h1 {
 }
 
 .wordmark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
+  display: block;
+  width: min(78vw, 420px);
+  height: auto;
+  margin: 8px auto;
   color: var(--ink);
-}
-
-.wordmark-icon {
-  width: 72px;
-  height: 72px;
-  flex: none;
-}
-
-.wordmark-text {
-  font-family: var(--font);
-  font-size: 56px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-
-.wordmark-small {
-  justify-content: flex-start;
-  gap: 10px;
-  margin: 4px 0 18px;
-}
-
-.wordmark-small .wordmark-icon {
-  width: 48px;
-  height: 48px;
-}
-
-.wordmark-small .wordmark-text {
-  font-size: 36px;
-}
-
-.start-head {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 18px 4px 8px;
 }
 
 /* The pitch on the Start screen: both languages, each on its own line. */
@@ -228,9 +166,8 @@ h1 {
   flex-direction: column;
   gap: 4px;
   margin: 0;
-  font-size: 21px;
-  font-weight: 500;
-  color: var(--muted);
+  font-size: 24px;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -242,28 +179,36 @@ h1 {
   line-height: 1.3;
 }
 
+.wordmark-small {
+  width: min(52vw, 260px);
+  margin: 0 0 34px; /* clears the tape on a note right below */
+}
+
 .title {
   margin: 0 0 12px;
-  font-size: 36px;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1.05;
   letter-spacing: -0.02em;
-  line-height: 1.15;
 }
 
 .scroll p {
-  margin: 0 0 18px;
-  font-size: 25px;
+  margin: 0 0 22px;
+  font-size: 26px;
 }
 
-/* Small label beside real text; decoration only. */
+/* Small mono label, like a numbered tab: decoration next to real text, never the only label. */
 .tag {
   display: inline-block;
   padding: 0 10px;
-  font-size: 18px;
+  font-family: var(--font-mono);
+  font-size: 24px;
   font-weight: 700;
-  line-height: 1.6;
-  color: var(--primary-ink);
-  background: var(--primary);
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--line);
   border-radius: 999px;
 }
 
@@ -271,18 +216,25 @@ h1 {
 
 .note {
   position: relative;
-  padding: 14px 18px;
+  padding: 18px 20px;
   color: var(--ink);
   background: var(--surface);
   border: var(--border) solid var(--line);
-  border-inline-start: 6px solid var(--primary);
-  border-radius: 16px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   font-weight: 600;
 }
 
-.note-quiet {
-  border-inline-start-color: var(--far);
-  font-weight: 500;
+/* The key line on a screen: inverted, black card with white text. */
+.note-strong {
+  color: var(--primary-ink);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.note-paper {
+  background: transparent;
+  box-shadow: none;
 }
 
 /* ---------- Buttons ---------- */
@@ -298,60 +250,53 @@ h1 {
   min-width: 64px;
   min-height: 64px;
   padding: 12px 16px;
-  font-size: 30px;
-  font-weight: 750;
-  line-height: 1.25;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.3;
   color: var(--ink);
   background: var(--surface);
   border: var(--border) solid var(--line);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
   cursor: pointer;
   touch-action: manipulation; /* no double-tap zoom delay */
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
 
-/* Pressed: a quick dip. Instant under reduced motion. */
+/* Pressed: the button settles into the page. Instant, so it also works with reduced motion. */
 .btn:active {
-  transform: scale(0.985);
-  background: var(--surface-2);
+  transform: scale(0.98);
+  box-shadow: var(--shadow-pressed);
 }
 
 .btn:focus-visible {
-  outline: 5px solid var(--focus);
-  outline-offset: 4px;
+  outline: 6px solid var(--focus);
+  outline-offset: 5px;
 }
 
-.btn-primary,
-.btn-primary:active {
+.btn-primary {
   color: var(--primary-ink);
   background: var(--primary);
   border-color: var(--primary);
 }
 
-.btn-second {
-  background: var(--surface-2);
-  border-color: var(--line-strong);
+/* Small actions are pills, like the reference's black buttons. */
+.pill {
+  border-radius: 999px;
 }
 
-/* Old colour names still used by Settings: map them onto the two button styles. */
+/* A pair of giant answers (Urdu / English, Yes / No): one solid, one outlined, so they differ without colour. */
 .btn-yellow {
   color: var(--primary-ink);
   background: var(--primary);
   border-color: var(--primary);
 }
 
-.btn-blue,
-.btn-green,
-.btn-pink {
-  background: var(--surface-2);
-  border-color: var(--line-strong);
-}
-
-.btn-small {
-  min-height: 60px;
-  font-size: 24px;
-  font-weight: 700;
+.btn-blue {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
 }
 
 .btn-fill {
@@ -359,32 +304,20 @@ h1 {
 }
 
 .btn-giant {
-  font-size: 46px;
-  line-height: 1.3;
-}
-
-.btn-giant:lang(ur) {
-  font-size: 50px;
+  font-size: 56px;
 }
 
 .btn-big {
-  min-height: 26vh;
-  min-height: 26dvh;
-  font-size: 40px;
+  min-height: 30vh;
+  min-height: 30dvh;
+  font-size: 44px;
 }
 
-/* A label pinned in the button's corner. */
+/* A mono tag pinned in the button's corner, e.g. "UR" or "01". */
 .btn .corner {
   position: absolute;
   top: 12px;
   inset-inline-start: 12px;
-}
-
-/* A short line under a button's main words, e.g. "Only if TalkBack is on". */
-.btn-hint {
-  font-size: 21px;
-  font-weight: 500;
-  color: var(--muted);
 }
 
 /* ---------- Screen header: Back first, where people look for it ---------- */
@@ -408,7 +341,7 @@ h1 {
   gap: 8px;
   width: auto;
   padding: 8px 20px 8px 14px;
-  font-size: 26px;
+  font-size: 28px;
 }
 
 /* ---------- Settings ---------- */
@@ -422,15 +355,14 @@ h1 {
 
 .setting-name {
   margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--muted);
+  font-size: 24px;
+  font-weight: 800;
 }
 
 /* Every option is on screen at once; the chosen one is filled and ticked (not colour alone). */
 .choices {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
 .choice {
@@ -441,10 +373,11 @@ h1 {
   min-width: 0;
   min-height: 72px;
   padding: 8px 6px;
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1.2;
   text-align: center;
-  border-radius: 18px;
+  border-width: 2px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 .choice:lang(en) {
@@ -454,7 +387,6 @@ h1 {
 .choice[aria-pressed='true'] {
   color: var(--primary-ink);
   background: var(--primary);
-  border-color: var(--primary);
 }
 
 .choice[aria-pressed='true']::before {
@@ -465,15 +397,14 @@ h1 {
 
 .setting-warn {
   margin: -12px 0 22px;
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--close);
+  font-size: 24px;
+  font-weight: 700;
 }
 
 .toggle-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 22px;
 }
 
@@ -482,20 +413,21 @@ h1 {
   flex-direction: row;
   justify-content: space-between;
   gap: 12px;
-  font-size: 24px;
+  font-size: 26px;
   text-align: start;
-  border-radius: 18px;
+  border-width: 2px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 .switch {
   flex: none;
   min-width: 84px;
   padding: 2px 12px;
-  font-size: 22px;
+  font-size: 24px;
   text-align: center;
   color: var(--ink);
-  background: var(--bg);
-  border: var(--border) solid var(--line-strong);
+  background: var(--surface);
+  border: 2px solid var(--line);
   border-radius: 999px;
   text-transform: capitalize;
 }
@@ -508,7 +440,7 @@ h1 {
 
 /* ---------- Guide screen ---------- */
 
-/* The camera fills the screen behind everything, dimmed so the dial and labels stay readable. */
+/* The camera fills the screen behind the buttons. */
 .preview {
   position: fixed;
   inset: 0;
@@ -534,9 +466,9 @@ h1 {
   pointer-events: none;
 }
 
-/* Top bar, then Describe (the dial, most of the screen), then Read and Pause side by side. */
+/* The three buttons share the whole height (about 32% each); nothing else takes rows from them. */
 .guide {
-  --guide-pad: 10px;
+  --guide-pad: 6px;
   position: relative;
   height: 100vh;
   height: 100dvh;
@@ -548,38 +480,46 @@ h1 {
   padding-bottom: max(var(--guide-pad), env(safe-area-inset-bottom));
 }
 
+/* Caption and settings button float inside the top of the first button, so they cost it no height. */
 .guide-top {
-  flex: none;
+  position: absolute;
+  top: calc(max(var(--guide-pad), env(safe-area-inset-top)) + 6px + 6px);
+  left: 18px;
+  right: 18px;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 8px;
+  pointer-events: none; /* taps on the caption fall through to the button below */
 }
 
-/* The last thing said, for low vision and onlookers. */
+.guide-top .icon-btn {
+  pointer-events: auto;
+}
+
+/* Push the first block's content below the floating bar. A margin on the label, not padding on the
+   button: padding would add to the button's flex size and make it taller than the other two. */
+.guide-top + .guide-btn .label {
+  margin-top: 76px;
+}
+
+.guide-top + .problem {
+  padding-top: 84px;
+}
+
 .caption {
   flex: 1;
   min-width: 0;
-  min-height: 64px;
-  display: flex;
-  align-items: center;
   margin: 0;
-  padding: 6px 16px;
+  padding: 4px 12px;
   color: var(--ink);
   background: var(--surface);
-  border: var(--border) solid var(--line);
-  border-radius: var(--radius);
-  font-size: 22px;
-  font-weight: 600;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  font-size: 24px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-
-.caption:empty::before {
-  content: '…';
-  color: var(--muted);
 }
 
 .icon-btn {
@@ -587,73 +527,61 @@ h1 {
   width: 64px;
   height: 64px;
   padding: 0;
-  border-radius: var(--radius);
-  background: var(--surface);
+  box-shadow: none;
 }
 
 /* The other language's name, written in that language: one tap switches. */
 .lang-btn {
   width: auto;
   padding: 0 14px;
-  font-size: 24px;
+  font-size: 26px;
 }
 
+/* See-through, so the camera picture shows; the tap area stays a full third of the screen.
+   Over live video neither black nor white always shows, so the thin frame is both. */
 .guide-btn {
+  flex: 1 1 0;
   min-height: 0;
-  background: var(--surface);
-  border: var(--border) solid var(--line-strong);
+  background: transparent;
+  border: 2px solid #111;
+  box-shadow: inset 0 0 0 2px #fff;
 }
 
 .guide-btn:active {
   transform: none;
-  filter: brightness(0.94);
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 0 0 2px #fff;
 }
 
+/* Ring drawn inside the button, because the gaps between buttons are too thin for it. */
 .guide-btn:focus-visible {
-  outline-offset: -10px;
+  outline-offset: -20px;
 }
 
-/* Describe: the dial on top, its label below. The whole area is one big button. */
-.guide-describe {
-  flex: 1 1 0;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 14px 12px 16px;
-}
-
-.guide-row {
-  flex: none;
-  height: 25vh;
-  height: 25dvh;
-  min-height: 150px;
-  display: flex;
-  gap: var(--guide-pad);
-}
-
-.guide-row .guide-btn {
-  flex: 1 1 0;
-}
-
-/* Solid label pill, so it stays readable over any picture. */
+/* Pill label: solid, so it stays readable (and 32 px) over any picture. */
 .guide-btn .label {
   padding: 4px 26px;
   font-size: 32px;
-  font-weight: 800;
-  color: var(--primary-ink);
-  background: var(--primary);
+  color: #111;
+  background: #fff;
+  border: 2px solid #111;
   border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
 }
 
-.guide-read .label,
-.guide-pause .label {
-  color: var(--ink);
-  background: var(--surface-2);
-  box-shadow: inset 0 0 0 var(--border) var(--line-strong);
-}
-
+/* Paused: the one inverted label, so the state shows at a glance (and its word changes too). */
 .guide-resume .label {
-  color: var(--primary-ink);
-  background: var(--near);
+  color: #fff;
+  background: #111;
+}
+
+.guide-btn .corner {
+  color: #111;
+  background: #fff;
+  border-color: #111;
+  top: auto;
+  bottom: 14px;
+  inset-inline-start: 16px;
 }
 
 .problem {
@@ -661,133 +589,7 @@ h1 {
   min-height: 0;
   overflow-y: auto;
   margin: 0;
-  font-size: 26px;
-}
-
-/* ---------- The clock dial ---------- */
-
-.dial {
-  display: block;
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  direction: ltr;
-  overflow: visible;
-}
-
-.dial-face {
-  fill: rgba(255, 255, 255, 0.55);
-  stroke: var(--line-strong);
-  stroke-width: 2;
-}
-
-.dial-view {
-  fill: rgba(255, 214, 10, 0.28);
-  stroke: var(--ink);
-  stroke-width: 1.5;
-}
-
-.dial-ring {
-  fill: none;
-  stroke: rgba(17, 17, 19, 0.35);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 6;
-}
-
-.dial-tick {
-  stroke: var(--line-strong);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-.dial-hour {
-  fill: var(--muted);
-  font: 700 16px var(--font);
-  text-anchor: middle;
-  dominant-baseline: middle;
-}
-
-.dial-hour-12 {
-  fill: var(--ink);
-  font-weight: 800;
-  font-size: 19px;
-}
-
-.dial-ahead {
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-dasharray: 2 6;
-  stroke-linecap: round;
-}
-
-.dial-you {
-  fill: var(--ink);
-  stroke: var(--bg);
-  stroke-width: 3;
-}
-
-.dial-item {
-  transition: transform 0.3s ease-out;
-}
-
-.dial-dot {
-  stroke: var(--ink);
-  stroke-width: 3;
-}
-
-.dial-far .dial-dot {
-  fill: var(--far);
-}
-
-.dial-near .dial-dot {
-  fill: var(--near);
-}
-
-.dial-close .dial-dot {
-  fill: var(--close);
-}
-
-.dial-hazard .dial-dot {
-  fill: var(--hazard);
-}
-
-.dial-pulse {
-  fill: none;
-  stroke: var(--hazard);
-  stroke-width: 3;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pulse 1s ease-out infinite;
-}
-
-@keyframes pulse {
-  from {
-    opacity: 0.9;
-    transform: scale(0.7);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.8);
-  }
-}
-
-.dial-label {
-  fill: var(--ink);
-  font: 700 17px var(--font);
-  paint-order: stroke;
-  stroke: var(--surface);
-  stroke-width: 5px;
-  stroke-linejoin: round;
-}
-
-.dial-label:lang(ur) {
-  font-family: var(--font-ur);
-  font-size: 16px;
-}
-
-.dial-paused .dial-view,
-.dial-paused .dial-ahead {
-  opacity: 0.3;
+  font-size: 28px;
 }
 
 /* ---------- Accessibility helpers ---------- */
@@ -810,7 +612,7 @@ h1 {
   border: 0;
 }
 
-/* Urdu always uses an Urdu face, even inside button and label styles. */
+/* Urdu always uses an Urdu face, even inside mono or display styles. */
 :is(.btn, .title, .tag, .label, .note, .caption):lang(ur) {
   font-family: var(--font-ur);
   line-height: 1.7;
@@ -826,273 +628,18 @@ h1 {
   }
 }
 
-/* ---------- Clean look: cards, glass, motion ---------- */
-
-body {
-  -webkit-font-smoothing: antialiased;
-}
-
-.btn {
-  border: 0;
-  box-shadow: var(--shadow);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  transition: transform 0.25s var(--ease), background-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
-}
-
-.btn:active {
-  transform: scale(0.97);
-  background: var(--surface);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-}
-
-.btn-primary,
-.btn-primary:active,
-.btn-yellow {
-  color: var(--primary-ink);
-  background: var(--primary);
-}
-
-.btn-second {
-  background: var(--surface);
-}
-
-.wordmark-text {
+/* A short warning line inside a big button, e.g. under "Yes" on the TalkBack question. */
+.btn-hint {
+  font-size: 28px;
   font-weight: 700;
-  letter-spacing: -0.035em;
 }
 
-.title {
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-
-.pitch {
-  font-weight: 500;
-}
-
-.note {
-  border: 0;
-  border-radius: 22px;
-  box-shadow: var(--shadow);
-  border-inline-start: 6px solid var(--primary);
-}
-
-.note-quiet {
-  border-inline-start-color: var(--far);
-}
-
-/* Settings: each group is a segmented control; the chosen option is a white card with a tick. */
-.setting-name {
-  color: var(--muted);
-  font-weight: 600;
-  padding-inline: 6px;
-}
-
-.choices {
-  gap: 4px;
-  padding: 4px;
-  background: var(--surface-2);
-  border-radius: 22px;
-}
-
-.choice {
-  border-radius: 18px;
-  background: transparent;
-  box-shadow: none;
-}
-
-.choice[aria-pressed='true'] {
+/* Dot-matrix eye on the Start screen: decoration, shrinks first when the screen is short. */
+.dot-eye {
+  display: block;
+  flex: 0 1 auto;
+  width: min(70vw, 360px);
+  min-height: 0;
+  margin: 0 auto;
   color: var(--ink);
-  background: var(--surface);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06);
-}
-
-.toggle {
-  border-radius: 22px;
-}
-
-.switch {
-  background: var(--surface-2);
-  border: 0;
-}
-
-.toggle[aria-pressed='true'] .switch {
-  color: var(--primary-ink);
-  background: var(--primary);
-}
-
-.setting-warn {
-  color: #a33c00;
-}
-
-/* Guide: frosted glass over the camera. */
-.caption,
-.icon-btn,
-.guide-btn {
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-}
-
-.caption {
-  border: 0;
-  border-radius: 22px;
-  box-shadow: var(--shadow);
-}
-
-.icon-btn {
-  border-radius: 22px;
-}
-
-.guide-btn:active {
-  transform: scale(0.98);
-  filter: none;
-}
-
-.guide-btn .label {
-  padding: 6px 30px;
-  font-weight: 600;
-  color: var(--primary-ink);
-  background: var(--primary);
-  border-radius: 999px;
-}
-
-.guide-read .label,
-.guide-pause .label {
-  color: var(--ink);
-  background: var(--surface-2);
-  box-shadow: none;
-}
-
-.guide-resume .label {
-  color: var(--primary-ink);
-  background: var(--primary);
-}
-
-/* Dial: white face, soft blue view, thin grey marks. */
-.dial-face {
-  fill: rgba(255, 255, 255, 0.7);
-  stroke: rgba(29, 29, 31, 0.12);
-  stroke-width: 1.5;
-}
-
-.dial-view {
-  fill: rgba(0, 113, 227, 0.1);
-  stroke: rgba(0, 88, 184, 0.45);
-  stroke-width: 1.5;
-}
-
-.dial-ring {
-  stroke: rgba(29, 29, 31, 0.14);
-}
-
-.dial-tick {
-  stroke: rgba(29, 29, 31, 0.35);
-}
-
-.dial-hour {
-  fill: var(--muted);
-  font-weight: 600;
-}
-
-.dial-hour-12 {
-  fill: var(--primary);
-  font-weight: 700;
-}
-
-.dial-ahead {
-  stroke: rgba(0, 88, 184, 0.5);
-}
-
-.dial-you {
-  fill: var(--ink);
-  stroke: var(--surface);
-}
-
-.dial-dot {
-  stroke: #ffffff;
-  stroke-width: 3.5;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
-}
-
-.dial-label {
-  fill: var(--ink);
-  font-weight: 600;
-  stroke: #ffffff;
-}
-
-.dial-item {
-  transition: transform 0.45s var(--ease);
-}
-
-/* Screens rise and fade in, one block after another. */
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.screen > *,
-.guide > * {
-  animation: rise 0.7s var(--ease) both;
-}
-
-.screen > *:nth-child(2),
-.guide > *:nth-child(2) {
-  animation-delay: 0.08s;
-}
-
-.screen > *:nth-child(3),
-.guide > *:nth-child(3) {
-  animation-delay: 0.16s;
-}
-
-.screen > *:nth-child(n + 4),
-.guide > *:nth-child(n + 4) {
-  animation-delay: 0.24s;
-}
-
-.wordmark-icon {
-  animation: rise 0.9s var(--ease) both;
-}
-
-/* High contrast keeps the black look with white text and no glass. */
-:root[data-theme='contrast'] :is(.caption, .icon-btn, .guide-btn, .btn) {
-  background: #000;
-  box-shadow: inset 0 0 0 3px #fff;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-:root[data-theme='contrast'] :is(.btn-primary, .guide-btn .label, .choice[aria-pressed='true']) {
-  color: #000;
-  background: #ffd60a;
-}
-
-:root[data-theme='contrast'] .choices {
-  background: #000;
-}
-
-@media (prefers-contrast: more) {
-  :root:not([data-theme='paper']) :is(.caption, .icon-btn, .guide-btn, .btn) {
-    background: #000;
-    box-shadow: inset 0 0 0 3px #fff;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  :root:not([data-theme='paper']) :is(.btn-primary, .guide-btn .label, .choice[aria-pressed='true']) {
-    color: #000;
-    background: #ffd60a;
-  }
-
-  :root:not([data-theme='paper']) .choices {
-    background: #000;
-  }
 }

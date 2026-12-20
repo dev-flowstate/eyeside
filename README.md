@@ -25,7 +25,7 @@ Built for **Banao Express 2026** (72-hour buildathon, Pakistan).
 | **Describe** | One photo to Google's Gemini; two sentences, obstacles first, with clock directions and steps. |
 | **Read** | Text read exactly; bank notes by value; medicines by name, strength and expiry. |
 | **Urdu and English** | Everything on screen and spoken, switchable. Urdu voice when the phone has one, otherwise Roman Urdu with an English voice. |
-| **Hands-free** | Big buttons, gestures (double tap, long press, two-finger tap), and voice commands (*batao, parho, ruko, chalo*). |
+| **Hands-free** | Big buttons, gestures (long press, two-finger tap), and voice commands (*batao, parho, ruko, chalo*). |
 | **TalkBack** | Asked once at the start; with TalkBack, Eyeside speaks through it instead of over it. |
 | **Installable, offline** | Add to Home screen; live guidance keeps working in airplane mode. |
 
@@ -103,7 +103,6 @@ Guide screen: three buttons, each about a third of the screen. Top **Describe** 
 
 | Gesture, anywhere (TalkBack off) | Does |
 | --- | --- |
-| Double tap | Describe |
 | Long press | Read |
 | Two-finger tap | Pause / Start |
 

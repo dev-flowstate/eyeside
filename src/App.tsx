@@ -5,6 +5,7 @@ import { Privacy } from './screens/Privacy';
 import { SettingsScreen } from './screens/Settings';
 import { Start } from './screens/Start';
 import { setVibration, vibrate } from './lib/haptics';
+import { prefetchGuide } from './lib/prefetch';
 import { loadSettings, RATES, saveSettings, type Settings } from './lib/settings';
 import {
   configureSpeech,
@@ -30,6 +31,9 @@ export default function App() {
     return loaded;
   });
   const [screen, setScreen] = useState<Screen>('start');
+
+  // Download the detector and model while the Start screen is up.
+  useEffect(() => prefetchGuide(), []);
 
   useEffect(() => {
     document.documentElement.lang = settings.lang;

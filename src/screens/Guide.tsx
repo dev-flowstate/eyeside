@@ -26,8 +26,6 @@ type ButtonAction = 'describe' | 'read' | 'pause';
 
 /** About 3 detections a second: enough to walk by, light on battery and heat. */
 const DETECT_EVERY_MS = 330;
-/** Two taps this close together, anywhere, mean Describe. */
-const DOUBLE_TAP_MS = 300;
 /** Check brightness on every 3rd detection (about once a second); warn at most this often. */
 const BRIGHTNESS_EVERY_N_FRAMES = 3;
 const DARK_REPEAT_MS = 20_000;
@@ -102,8 +100,6 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
   const askIdRef = useRef(0);
   /** The latest detections and when they were made, for Describe and the on-screen dial. */
   const latestRef = useRef<{ at: number; items: Placed[] }>({ at: 0, items: [] });
-  const lastTapRef = useRef(0);
-  const pendingTapRef = useRef(0);
   const active = !paused && !hidden;
 
   useEffect(() => onSpoken(setCaption), []);
@@ -113,8 +109,6 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
-
-  useEffect(() => () => clearTimeout(pendingTapRef.current), []);
 
   // Camera, detection and wake lock run only while guiding and visible. Pausing, hiding the tab
   // or leaving this screen stops all three; coming back starts them again.
@@ -275,34 +269,10 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
     }
   };
 
-  /**
-   * The three big buttons. Two taps within 300 ms anywhere mean Describe, so Read and Pause wait
-   * that long before acting, in case a second tap is coming. Describe acts at once: a second tap
-   * would ask for the same thing.
-   */
+  /** The three big buttons act at once on every tap: no waiting to see if a second tap follows. */
   const tap = (action: ButtonAction) => {
-    if (talkback) {
-      // TalkBack's own double tap is one activation; act at once.
-      if (action === 'pause') togglePause();
-      else void ask(action);
-      return;
-    }
-    const now = performance.now();
-    const isSecondTap = now - lastTapRef.current < DOUBLE_TAP_MS;
-    lastTapRef.current = isSecondTap ? 0 : now; // a third tap starts a new pair
-    clearTimeout(pendingTapRef.current);
-    if (isSecondTap) {
-      if (!askingRef.current) void ask('describe');
-      return;
-    }
-    if (action === 'describe') {
-      void ask('describe');
-      return;
-    }
-    pendingTapRef.current = window.setTimeout(
-      () => (action === 'read' ? void ask('read') : togglePause()),
-      DOUBLE_TAP_MS,
-    );
+    if (action === 'pause') togglePause();
+    else void ask(action);
   };
 
   const runCommand = (command: Command) => {

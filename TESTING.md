@@ -39,7 +39,7 @@ All sites → your Vercel address → Clear & reset.
 ## Added during the build
 
 - [ ] **Install.** Chrome ⋮ → Add to Home screen / Install app. Opens full screen from the eye icon.
-- [ ] **Gestures (TalkBack off).** Double tap anywhere = Describe; long press = Read; two-finger tap =
+- [ ] **Gestures (TalkBack off).** Long press = Read; two-finger tap =
       Pause/Start. A single tap on Read or Pause acts after a short moment.
 - [ ] **Voice commands.** Settings → Voice commands: on, allow the microphone. Say "batao", "ruko",
       "chalo", "English". Note whether the phone beeps on every restart of listening.

@@ -20,6 +20,7 @@ Built for **Banao Express 2026** (72-hour buildathon, Pakistan).
 | --- | --- |
 | **Live guide** | On-device object detection (COCO-SSD, TensorFlow.js, WebGL) about 3 times a second. Spoken alerts like *"کرسی، گیارہ بجے، تین قدم"* / *"Chair, 11 o'clock, 3 steps"*. |
 | **Smart announcing** | Speaks only what is new, closer, or has moved; people, vehicles and close objects first; never two lines at once; a close person or vehicle interrupts. Calm in crowds (tested on real street video). |
+| **Clock dial** | The guide screen shows each detected object as a dot at its clock direction and step distance, for helpers, people with some sight, and judges watching a demo. Open `/?demo` on a computer with no camera to see it with sample objects. |
 | **Vibration** | Near: short buzz. Close: double. Person or vehicle close: long triple. A 30 ms tap on every button. |
 | **Describe** | One photo to Google's Gemini; two sentences, obstacles first, with clock directions and steps. |
 | **Read** | Text read exactly; bank notes by value; medicines by name, strength and expiry. |

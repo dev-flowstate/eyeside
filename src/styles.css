@@ -93,6 +93,11 @@ button {
   color: inherit;
 }
 
+a.btn {
+  text-decoration: none;
+  text-align: center;
+}
+
 /* Nastaliq script needs much taller lines than Latin text. */
 :lang(ur) {
   font-family: var(--font-ur);

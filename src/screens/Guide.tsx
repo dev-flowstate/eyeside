@@ -413,6 +413,11 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
             <button type="button" className="btn btn-primary btn-big" onClick={retry}>
               {show(STR.tryAgain, lang)}
             </button>
+            {(problem === 'not-found' || problem === 'unsupported') && (
+              <a className="btn btn-second" href="/?demo">
+                {show(STR.seeDemo, lang)}
+              </a>
+            )}
           </>
         ) : (
           <>

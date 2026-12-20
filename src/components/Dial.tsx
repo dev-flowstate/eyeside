@@ -35,6 +35,41 @@ function arc(r: number, from: number, to: number): string {
   return `M${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}`;
 }
 
+interface Laid {
+  item: Placed;
+  x: number;
+  y: number;
+  labelLeft: boolean;
+  /** Moves the label down when it would sit on top of another one. */
+  labelDy: number;
+  text: string;
+}
+
+/** Places each dot, then puts its label on whichever side is free, so labels never overlap. */
+function layout(shown: Placed[], lang: Lang): Laid[] {
+  const rowHeight = lang === 'ur' ? 30 : 24;
+  const placed: { x: number; y: number; left: boolean }[] = [];
+  return shown.map((item) => {
+    const deg = Math.max(-88, Math.min(88, (item.across - 0.5) * TUNING.fovDegrees));
+    const r = Math.max(26, (Math.min(item.steps, DIAL_STEPS) / DIAL_STEPS) * R);
+    const [x, y] = at(deg, r);
+    const name = OBJECTS[item.label] ? (lang === 'ur' ? OBJECTS[item.label].ur : OBJECTS[item.label].en) : item.label;
+    const count = item.steps >= MAX_STEPS ? `${MAX_STEPS}+` : String(item.steps);
+    const text = lang === 'ur' ? `${name} · ${count} قدم` : `${name} · ${count} ${item.steps === 1 ? 'step' : 'steps'}`;
+
+    const clashes = (left: boolean, dy: number) =>
+      placed.some((p) => p.left === left && Math.abs(p.y - (y + dy)) < rowHeight && Math.abs(p.x - x) < 170);
+    let labelLeft = x > CX + 60;
+    let labelDy = 0;
+    if (clashes(labelLeft, 0)) {
+      if (!clashes(!labelLeft, 0)) labelLeft = !labelLeft;
+      else while (clashes(labelLeft, labelDy) && labelDy < rowHeight * 4) labelDy += rowHeight;
+    }
+    placed.push({ x, y: y + labelDy, left: labelLeft });
+    return { item, x, y, labelLeft, labelDy, text };
+  });
+}
+
 /**
  * The top half of a clock face seen from above, with the walker at the centre: each detected object
  * is a dot at its clock direction, nearer the centre the fewer steps away. Purely visual (for people
@@ -70,28 +105,21 @@ export function Dial({ items, lang, paused }: Props) {
       <circle cx={CX} cy={CY} r="9" className="dial-you" />
 
       {!paused &&
-        shown.map((item, i) => {
-          const deg = Math.max(-88, Math.min(88, (item.across - 0.5) * TUNING.fovDegrees));
-          const r = Math.max(26, (Math.min(item.steps, DIAL_STEPS) / DIAL_STEPS) * R);
-          const [x, y] = at(deg, r);
+        layout(shown, lang).map(({ item, x, y, labelLeft, labelDy, text }, i) => {
           // Colour by steps, the same number the label shows: 1-2 close, 3-5 near, more is far.
           const tone = item.hazard ? 'hazard' : item.steps <= 2 ? 'close' : item.steps <= 5 ? 'near' : 'far';
-          const name = OBJECTS[item.label] ? (lang === 'ur' ? OBJECTS[item.label].ur : OBJECTS[item.label].en) : item.label;
-          const count = item.steps >= MAX_STEPS ? `${MAX_STEPS}+` : String(item.steps);
-          const steps = lang === 'ur' ? `${count} قدم` : `${count} ${item.steps === 1 ? 'step' : 'steps'}`;
-          const labelLeft = x > CX + 60;
           return (
             <g key={`${item.label}-${i}`} className={`dial-item dial-${tone}`} style={{ transform: `translate(${x}px, ${y}px)` }}>
               {item.hazard && <circle r="16" className="dial-pulse" />}
               <circle r={item.hazard ? 11 : 9} className="dial-dot" />
               <text
                 x={labelLeft ? -16 : 16}
-                y="5"
+                y={5 + labelDy}
                 className="dial-label"
                 textAnchor={labelLeft ? 'end' : 'start'}
                 lang={lang}
               >
-                {name} · {steps}
+                {text}
               </text>
             </g>
           );

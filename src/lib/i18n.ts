@@ -83,6 +83,8 @@ export const STR = {
     ro: 'Eyeside ko aap ki aankh banne ke liye camera chahiye. Neeche wala bara button dabayein. Phir Chrome camera ki ijazat maangega, to Allow yaani Ijazat dein chunein. Agar na mile to sirf is ek baar kisi se madad le lein.',
   },
   turnOnCamera: { en: 'Turn on camera', ur: 'کیمرہ کھولیں', ro: 'Camera kholein' },
+  // On a computer with no camera: opens ?demo, where sample objects move around the dial.
+  seeDemo: { en: 'See a demo without a camera', ur: 'کیمرے کے بغیر نمونہ دیکھیں', ro: 'Camere ke baghair namoona dekhein' },
   // Asked once, after the language. Spoken by both TalkBack and Eyeside this one time.
   talkbackQuestion: {
     en: 'Do you use TalkBack, the phone’s screen reader? Choose yes only if TalkBack is on now, otherwise Eyeside will stay silent. Top button: yes. Bottom button: no.',

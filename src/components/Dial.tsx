@@ -74,9 +74,11 @@ export function Dial({ items, lang, paused }: Props) {
           const deg = Math.max(-88, Math.min(88, (item.across - 0.5) * TUNING.fovDegrees));
           const r = Math.max(26, (Math.min(item.steps, DIAL_STEPS) / DIAL_STEPS) * R);
           const [x, y] = at(deg, r);
-          const tone = item.hazard ? 'hazard' : item.distance;
+          // Colour by steps, the same number the label shows: 1-2 close, 3-5 near, more is far.
+          const tone = item.hazard ? 'hazard' : item.steps <= 2 ? 'close' : item.steps <= 5 ? 'near' : 'far';
           const name = OBJECTS[item.label] ? (lang === 'ur' ? OBJECTS[item.label].ur : OBJECTS[item.label].en) : item.label;
-          const steps = item.steps >= MAX_STEPS ? `${MAX_STEPS}+` : String(item.steps);
+          const count = item.steps >= MAX_STEPS ? `${MAX_STEPS}+` : String(item.steps);
+          const steps = lang === 'ur' ? `${count} قدم` : `${count} ${item.steps === 1 ? 'step' : 'steps'}`;
           const labelLeft = x > CX + 60;
           return (
             <g key={`${item.label}-${i}`} className={`dial-item dial-${tone}`} style={{ transform: `translate(${x}px, ${y}px)` }}>

@@ -49,9 +49,9 @@ export const STR = {
     ro: 'Urdu ke liye ooper wala button dabayein.',
   },
   introWhat: {
-    en: 'Eyeside tells you what is around you. Hold your phone with the back camera facing ahead. Eyeside will say what is in front of you, which side it is on, and how close it is. Press Describe to hear about the whole scene. Press Read to hear writing, bank notes and medicine boxes.',
-    ur: 'آئی سائیڈ آپ کو بتاتا ہے کہ آپ کے آس پاس کیا ہے۔ فون کو اس طرح پکڑیں کہ پچھلا کیمرہ سامنے کی طرف ہو۔ آئی سائیڈ بتائے گا کہ سامنے کیا ہے، کس طرف ہے، اور کتنا قریب ہے۔ پورا منظر سننے کے لیے "بتاؤ" دبائیں۔ لکھائی، نوٹ اور دوائی کے ڈبے سننے کے لیے "پڑھو" دبائیں۔',
-    ro: 'Eyeside aap ko batata hai ke aap ke aas paas kya hai. Phone ko is tarah pakrein ke pichhla camera saamne ki taraf ho. Eyeside batayega ke saamne kya hai, kis taraf hai, aur kitna qareeb hai. Poora manzar sunne ke liye Batao dabayein. Likhai, note aur dawai ke dabbe sunne ke liye Parho dabayein.',
+    en: 'Eyeside tells you what is around you. Hold your phone with the back camera facing ahead. Eyeside will say what is in front of you, its clock direction, with 12 o\'clock straight ahead, and how many steps away it is. Press Describe to hear about the whole scene. Press Read to hear writing, bank notes and medicine boxes.',
+    ur: 'آئی سائیڈ آپ کو بتاتا ہے کہ آپ کے آس پاس کیا ہے۔ فون کو اس طرح پکڑیں کہ پچھلا کیمرہ سامنے کی طرف ہو۔ آئی سائیڈ بتائے گا کہ سامنے کیا ہے، گھڑی کے حساب سے کس طرف ہے، بارہ بجے بالکل سامنے، اور کتنے قدم دور ہے۔ پورا منظر سننے کے لیے "بتاؤ" دبائیں۔ لکھائی، نوٹ اور دوائی کے ڈبے سننے کے لیے "پڑھو" دبائیں۔',
+    ro: 'Eyeside aap ko batata hai ke aap ke aas paas kya hai. Phone ko is tarah pakrein ke pichhla camera saamne ki taraf ho. Eyeside batayega ke saamne kya hai, ghari ke hisaab se kis taraf hai, baarah baje bilkul saamne, aur kitne qadam door hai. Poora manzar sunne ke liye Batao dabayein. Likhai, note aur dawai ke dabbe sunne ke liye Parho dabayein.',
   },
   introSafety: {
     en: 'Eyeside is a helper. Keep using your cane or a guide.',

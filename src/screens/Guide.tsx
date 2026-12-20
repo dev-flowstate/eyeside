@@ -9,7 +9,8 @@ import {
   stopCamera,
   type CameraProblem,
 } from '../lib/camera';
-import type { Detector } from '../lib/detector';
+import { Dial } from '../components/Dial';
+import type { Detection, Detector } from '../lib/detector';
 import { attachGestures } from '../lib/gestures';
 import { vibrate } from '../lib/haptics';
 import { alertLine, LANG_NAMES, STR, show, type Lang, type Line } from '../lib/i18n';
@@ -30,6 +31,32 @@ const DOUBLE_TAP_MS = 300;
 /** Check brightness on every 3rd detection (about once a second); warn at most this often. */
 const BRIGHTNESS_EVERY_N_FRAMES = 3;
 const DARK_REPEAT_MS = 20_000;
+
+/**
+ * ?demo in the address: no camera, sample objects move around the dial. For a laptop with no
+ * camera (judges, screenshots). Nothing is spoken about them and Describe/Read stay off.
+ */
+const DEMO = new URLSearchParams(window.location.search).has('demo');
+
+function demoItems(t: number): Placed[] {
+  const W = 720;
+  const H = 1280;
+  const box = (label: string, across: number, heightShare: number): Detection => {
+    const h = heightShare * H;
+    const w = h * 0.45;
+    return { label, score: 0.9, bbox: [across * W - w / 2, H * 0.55 - h / 2, w, h] };
+  };
+  const s = t / 1000;
+  return placeAll(
+    [
+      box('person', 0.5 + 0.32 * Math.sin(s / 2.2), 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(s / 3))),
+      box('chair', 0.18, 0.28),
+      box('car', 0.86, 0.12),
+    ],
+    W,
+    H,
+  );
+}
 
 const PROBLEM_TEXT: Record<CameraProblem, Line> = {
   denied: STR.cameraDenied,
@@ -67,6 +94,8 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
   const [camera, setCamera] = useState<CameraState>('starting');
   const [attempt, setAttempt] = useState(0);
   const [caption, setCaption] = useState<Spoken | null>(null);
+  /** What the dial shows: the latest detections. */
+  const [seenNow, setSeenNow] = useState<Placed[]>([]);
   // While Describe/Read waits for the AI, ordinary live alerts hold off (hazards still cut in).
   const askingRef = useRef(false);
   // Bumped on pause or leaving, so an answer that arrives late is not spoken.
@@ -93,6 +122,15 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
     const video = videoRef.current;
     const overlay = overlayRef.current;
     if (!active || !video) return;
+    if (DEMO) {
+      setCamera('on');
+      setCaption({ text: 'Demo: sample objects, no camera', lang: 'en', priority: 'system' });
+      const timer = window.setInterval(() => setSeenNow(demoItems(performance.now())), 330);
+      return () => {
+        window.clearInterval(timer);
+        setSeenNow([]);
+      };
+    }
     let cancelled = false;
     // Turned off if detection fails or the camera is lost; the rest of this run stays as it is.
     let detecting = true;
@@ -123,6 +161,7 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
             if (cancelled) return;
             const items = placeAll(found, video.videoWidth, video.videoHeight);
             latestRef.current = { at: performance.now(), items };
+            setSeenNow(items);
             if (overlay) drawOverlay(overlay, video, items);
             announce(announcer, items, now, verbosity, askingRef.current);
 
@@ -186,6 +225,7 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
       stopCamera(video);
       allowScreenOff();
       if (overlay) clearOverlay(overlay);
+      setSeenNow([]);
       askIdRef.current += 1;
       askingRef.current = false;
     };
@@ -369,35 +409,29 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
 
         {problem ? (
           <>
-            <p className="note note-paper problem">{show(PROBLEM_TEXT[problem], lang)}</p>
+            <p className="note problem">{show(PROBLEM_TEXT[problem], lang)}</p>
             <button type="button" className="btn btn-primary btn-big" onClick={retry}>
               {show(STR.tryAgain, lang)}
             </button>
           </>
         ) : (
           <>
-            <button type="button" className="btn guide-btn" onClick={() => tap('describe')}>
-              <span className="tag corner" aria-hidden="true">
-                01
-              </span>
+            <button type="button" className="btn guide-btn guide-describe" onClick={() => tap('describe')}>
+              <Dial items={seenNow} lang={lang} paused={paused || camera !== 'on'} />
               <span className="label">{show(STR.describe, lang)}</span>
             </button>
-            <button type="button" className="btn guide-btn guide-read" onClick={() => tap('read')}>
-              <span className="tag corner" aria-hidden="true">
-                02
-              </span>
-              <span className="label">{show(STR.read, lang)}</span>
-            </button>
-            <button
-              type="button"
-              className={`btn guide-btn ${paused ? 'guide-resume' : 'guide-pause'}`}
-              onClick={() => tap('pause')}
-            >
-              <span className="tag corner" aria-hidden="true">
-                03
-              </span>
-              <span className="label">{show(paused ? STR.resume : STR.pause, lang)}</span>
-            </button>
+            <div className="guide-row">
+              <button type="button" className="btn guide-btn guide-read" onClick={() => tap('read')}>
+                <span className="label">{show(STR.read, lang)}</span>
+              </button>
+              <button
+                type="button"
+                className={`btn guide-btn ${paused ? 'guide-resume' : 'guide-pause'}`}
+                onClick={() => tap('pause')}
+              >
+                <span className="label">{show(paused ? STR.resume : STR.pause, lang)}</span>
+              </button>
+            </div>
           </>
         )}
       </main>

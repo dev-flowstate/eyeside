@@ -1,35 +1,28 @@
-// "EYESIDE" drawn in 5x7 pixels as inline SVG: a display face with no font download.
-const GLYPHS: Record<string, string[]> = {
-  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
-  Y: ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
-  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
-  I: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '#####'],
-  D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
-};
-
-const WORD = 'EYESIDE';
-const WIDTH = WORD.length * 6 - 1;
-
-const PATH = [...WORD]
-  .flatMap((letter, i) =>
-    GLYPHS[letter].flatMap((row, y) =>
-      [...row].flatMap((cell, x) => (cell === '#' ? [`M${i * 6 + x} ${y}h1v1h-1z`] : [])),
-    ),
-  )
-  .join('');
+/** The Eyeside eye: an almond eye whose yellow iris carries a clock hand pointing to 12. */
+export function EyeIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path
+        d="M4 24C11 12.5 37 12.5 44 24C37 35.5 11 35.5 4 24Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3.5"
+        strokeLinejoin="round"
+      />
+      <circle cx="24" cy="24" r="8.5" fill="var(--primary)" />
+      <path d="M24 24V17.5" stroke="var(--primary-ink)" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="24" cy="24" r="1.8" fill="var(--primary-ink)" />
+    </svg>
+  );
+}
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <svg
-      className={className}
-      viewBox={`0 0 ${WIDTH + 0.6} 7.6`}
-      role="img"
-      aria-label="Eyeside"
-      shapeRendering="crispEdges"
-    >
-      {/* Offset pink copy behind the ink, like a slightly misregistered print. */}
-      <path d={PATH} transform="translate(0.6 0.6)" fill="var(--s-pink)" />
-      <path d={PATH} fill="currentColor" />
-    </svg>
+    <span className={className} role="img" aria-label="Eyeside" lang="en" dir="ltr">
+      <EyeIcon className="wordmark-icon" />
+      <span className="wordmark-text" aria-hidden="true">
+        Eyeside
+      </span>
+    </span>
   );
 }

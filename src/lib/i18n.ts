@@ -32,6 +32,10 @@ export const STR = {
     ro: 'Un logon ke liye rehnuma jo dekh nahin sakte. WhatsApp link se khulta hai aur Urdu bolta hai.',
   },
 
+  // The two buttons on the Start screen: one tap picks the language and starts.
+  startInUrdu: { en: 'Start in Urdu', ur: 'اردو میں شروع کریں', ro: 'Urdu mein shuru karein' },
+  startInEnglish: { en: 'Start in English', ur: 'انگریزی میں شروع کریں', ro: 'English mein shuru karein' },
+
   // ---------- Onboarding ----------
   chooseLanguage: {
     en: 'Choose language',
@@ -64,6 +68,13 @@ export const STR = {
     ur: 'آگے بڑھنے کے لیے نیچے والا بڑا بٹن دبائیں۔ اس کے اوپر "دوبارہ سنیں" کا بٹن ہے۔',
     ro: 'Aage barhne ke liye neeche wala bara button dabayein. Us ke ooper Dobara sunein ka button hai.',
   },
+  // Last line of the single introduction screen, which also turns the camera on.
+  introStart: {
+    en: 'Press the big yellow button to turn on the camera. Chrome will then ask for camera permission: choose Allow. If you use TalkBack, press the button at the very bottom instead. The Repeat button is at the top.',
+    ur: 'کیمرہ کھولنے کے لیے بڑا پیلا بٹن دبائیں۔ پھر کروم کیمرے کی اجازت مانگے گا، تو "Allow" یعنی "اجازت دیں" چنیں۔ اگر آپ ٹاک بیک استعمال کرتے ہیں تو سب سے نیچے والا بٹن دبائیں۔ "دوبارہ سنیں" کا بٹن اوپر ہے۔',
+    ro: 'Camera kholne ke liye bara peela button dabayein. Phir Chrome camera ki ijazat maangega, to Allow yaani Ijazat dein chunein. Agar aap TalkBack istemal karte hain to sab se neeche wala button dabayein. Dobara sunein ka button ooper hai.',
+  },
+  withTalkBack: { en: 'Turn on with TalkBack', ur: 'ٹاک بیک کے ساتھ کھولیں', ro: 'TalkBack ke saath kholein' },
   next: { en: 'Next', ur: 'آگے', ro: 'Aage' },
   repeat: { en: 'Repeat', ur: 'دوبارہ سنیں', ro: 'Dobara sunein' },
   cameraExplain: {

@@ -62,8 +62,9 @@ export default function App() {
     setSettings(next);
   };
 
-  const handleStart = () => {
+  const handleStart = (lang: Settings['lang']) => {
     unlockSpeech();
+    if (lang !== settings.lang) update({ lang });
     // Start the 5 MB model download now: on a first visit it overlaps the spoken introduction,
     // so the guide is ready sooner. Failures are reported later, by the guide screen.
     void import('./lib/detector')
@@ -74,7 +75,7 @@ export default function App() {
       return;
     }
     setScreen('guide');
-    if (settings.lang === 'ur') void voicesReady().then(warnIfNoUrduVoice);
+    if (lang === 'ur') void voicesReady().then(warnIfNoUrduVoice);
   };
 
   return (

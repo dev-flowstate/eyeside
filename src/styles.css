@@ -1,38 +1,32 @@
 /* =====================================================================
-   Eyeside: "field notebook" design.
-   Default: cream lined paper, black ink, thick rules, hard shadows, sticker labels.
-   High contrast: black and yellow (Settings, or automatic when the phone asks for dark / more contrast).
-   Every text/background pair below is 7:1 or better.
+   Eyeside: "quiet gallery" design.
+   Default: soft grey paper, black ink, thin column rules, elegant serif titles, black pill buttons,
+   dot-matrix art. High contrast: black and yellow (Settings, or automatic when the phone asks for
+   dark / more contrast). Every text/background pair below is 7:1 or better.
    ===================================================================== */
 
 :root {
-  /* Sticker colours always carry --sticker-ink text: 9.9:1 (pink) to 15:1 (yellow). */
-  --s-yellow: #ffd84d;
-  --s-pink: #ff9ec7;
-  --s-green: #8fe3a1;
-  --s-blue: #9cc3ff;
-  --sticker-ink: #111;
-
-  /* Notebook theme */
-  --bg: #f3efe4; /* paper */
-  --surface: #fffdf6; /* button face */
-  --ink: #111; /* 16:1 on paper */
-  --line: #111; /* borders and hard shadows */
-  --rule: rgba(31, 63, 224, 0.14); /* ruled lines, decoration only */
+  /* Gallery theme */
+  --bg: #f2f2f0; /* soft grey paper */
+  --surface: #fff; /* button face */
+  --ink: #111; /* 17:1 on paper */
+  --muted: #474747; /* secondary text, 8:1 on paper */
+  --line: #111; /* borders */
+  --rule: rgba(17, 17, 17, 0.07); /* column rules, decoration only */
   --primary: #111;
-  --primary-ink: #f3efe4; /* 16:1 on --primary */
+  --primary-ink: #fff; /* 19:1 on --primary */
   --focus: #1f3fe0;
   --preview-opacity: 1;
 
-  --border: 4px;
-  --radius: 14px;
-  --shadow: 6px 6px 0 var(--line);
-  --shadow-pressed: 2px 2px 0 var(--line);
+  --border: 2px;
+  --radius: 24px;
+  --shadow: 0 14px 34px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08);
+  --shadow-pressed: 0 4px 10px rgba(0, 0, 0, 0.12);
   --gap: 14px;
   --pad: 16px;
 
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
-  --font-display: 'sans-serif-condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-display: 'Didot', 'Bodoni 72', 'Noto Serif Display', 'Noto Serif', Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, 'Roboto Mono', 'Droid Sans Mono', 'Cascadia Mono', Consolas, monospace;
   --font-ur: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', 'Noto Sans Arabic', serif;
   color-scheme: light;
@@ -49,8 +43,9 @@
   --primary-ink: #000; /* 16:1 */
   --focus: #00e5ff;
   --preview-opacity: 0.45; /* dimmed camera behind black/yellow */
-  --shadow: 6px 6px 0 var(--line);
-  --shadow-pressed: 2px 2px 0 var(--line);
+  --muted: #fff;
+  --shadow: none;
+  --shadow-pressed: none;
   color-scheme: dark;
 }
 
@@ -66,8 +61,9 @@
     --primary-ink: #000;
     --focus: #00e5ff;
   --preview-opacity: 0.45; /* dimmed camera behind black/yellow */
-    --shadow: 6px 6px 0 var(--line);
-    --shadow-pressed: 2px 2px 0 var(--line);
+    --muted: #fff;
+    --shadow: none;
+    --shadow-pressed: none;
     color-scheme: dark;
   }
 }
@@ -88,7 +84,9 @@ body {
 
 body {
   background-color: var(--bg);
-  background-image: repeating-linear-gradient(to bottom, transparent 0 38px, var(--rule) 38px 40px);
+  background-image: linear-gradient(to right, var(--rule) 1px, transparent 1px);
+  background-size: calc(100% / 6) 100%;
+  background-position: calc(100% / 12) 0;
   color: var(--ink);
   font-family: var(--font);
   font-size: 24px;
@@ -189,14 +187,10 @@ h1 {
 .title {
   margin: 0 0 12px;
   font-family: var(--font-display);
-  font-size: 40px;
-  font-weight: 800;
-  line-height: 1.1;
-}
-
-.title:lang(en) {
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 
 .scroll p {
@@ -212,46 +206,35 @@ h1 {
   font-size: 24px;
   font-weight: 700;
   line-height: 1.5;
-  color: var(--sticker-ink);
-  background: var(--s-yellow);
-  border: 3px solid var(--sticker-ink);
-  border-radius: 8px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 999px;
 }
 
-/* ---------- Notes and tape ---------- */
+/* ---------- Notes ---------- */
 
 .note {
   position: relative;
-  padding: 16px 18px;
-  color: var(--sticker-ink);
-  background: var(--s-yellow);
-  border: var(--border) solid var(--sticker-ink);
-  border-radius: 6px;
-  box-shadow: var(--shadow);
-  font-weight: 700;
-}
-
-.note-green {
-  background: var(--s-green);
-}
-
-.note-paper {
+  padding: 18px 20px;
   color: var(--ink);
   background: var(--surface);
-  border-color: var(--line);
+  border: var(--border) solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   font-weight: 600;
 }
 
-/* A strip of washi tape across the top corner. Decoration only. */
-.taped::before {
-  content: '';
-  position: absolute;
-  top: -15px;
-  inset-inline-start: 22px;
-  width: 104px;
-  height: 28px;
-  background: repeating-linear-gradient(45deg, rgba(156, 195, 255, 0.85) 0 8px, rgba(156, 195, 255, 0.6) 8px 16px);
-  transform: rotate(-4deg);
+/* The key line on a screen: inverted, black card with white text. */
+.note-strong {
+  color: var(--primary-ink);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.note-paper {
+  background: transparent;
+  box-shadow: none;
 }
 
 /* ---------- Buttons ---------- */
@@ -268,7 +251,7 @@ h1 {
   min-height: 64px;
   padding: 12px 16px;
   font-size: 32px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.3;
   color: var(--ink);
   background: var(--surface);
@@ -281,9 +264,9 @@ h1 {
   user-select: none;
 }
 
-/* Pressed: the button sinks into its shadow. Instant, so it also works with reduced motion. */
+/* Pressed: the button settles into the page. Instant, so it also works with reduced motion. */
 .btn:active {
-  transform: translate(4px, 4px);
+  transform: scale(0.98);
   box-shadow: var(--shadow-pressed);
 }
 
@@ -295,31 +278,25 @@ h1 {
 .btn-primary {
   color: var(--primary-ink);
   background: var(--primary);
+  border-color: var(--primary);
 }
 
-/* Sticker-coloured buttons keep black text in both themes. */
-.btn-yellow,
-.btn-blue,
-.btn-green,
-.btn-pink {
-  color: var(--sticker-ink);
-  border-color: var(--sticker-ink);
+/* Small actions are pills, like the reference's black buttons. */
+.pill {
+  border-radius: 999px;
 }
 
+/* A pair of giant answers (Urdu / English, Yes / No): one solid, one outlined, so they differ without colour. */
 .btn-yellow {
-  background: var(--s-yellow);
+  color: var(--primary-ink);
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 .btn-blue {
-  background: var(--s-blue);
-}
-
-.btn-green {
-  background: var(--s-green);
-}
-
-.btn-pink {
-  background: var(--s-pink);
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
 }
 
 .btn-fill {
@@ -399,8 +376,8 @@ h1 {
   font-size: 24px;
   line-height: 1.2;
   text-align: center;
-  border-width: 3px;
-  box-shadow: 3px 3px 0 var(--line);
+  border-width: 2px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 .choice:lang(en) {
@@ -438,8 +415,8 @@ h1 {
   gap: 12px;
   font-size: 26px;
   text-align: start;
-  border-width: 3px;
-  box-shadow: 3px 3px 0 var(--line);
+  border-width: 2px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 .switch {
@@ -450,15 +427,15 @@ h1 {
   text-align: center;
   color: var(--ink);
   background: var(--surface);
-  border: 3px solid var(--line);
+  border: 2px solid var(--line);
   border-radius: 999px;
   text-transform: capitalize;
 }
 
 .toggle[aria-pressed='true'] .switch {
-  color: var(--sticker-ink);
-  background: var(--s-green);
-  border-color: var(--sticker-ink);
+  color: var(--primary-ink);
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 /* ---------- Guide screen ---------- */
@@ -537,8 +514,8 @@ h1 {
   padding: 4px 12px;
   color: var(--ink);
   background: var(--surface);
-  border: 3px solid var(--line);
-  border-radius: 10px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
   font-size: 24px;
   white-space: nowrap;
   overflow: hidden;
@@ -581,34 +558,27 @@ h1 {
   outline-offset: -20px;
 }
 
-/* Small sticker label: solid, so it stays readable (and 32 px) over any picture. */
+/* Pill label: solid, so it stays readable (and 32 px) over any picture. */
 .guide-btn .label {
-  padding: 2px 18px;
+  padding: 4px 26px;
   font-size: 32px;
-  color: var(--sticker-ink);
-  background: var(--s-yellow);
-  border: 3px solid var(--sticker-ink);
-  border-radius: 12px;
-  box-shadow: 3px 3px 0 var(--sticker-ink);
-  transform: rotate(-1.5deg);
+  color: #111;
+  background: #fff;
+  border: 2px solid #111;
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
 }
 
-.guide-read .label {
-  background: var(--s-blue);
-  transform: rotate(1deg);
-}
-
-.guide-pause .label {
-  background: var(--s-pink);
-  transform: rotate(-0.5deg);
-}
-
+/* Paused: the one inverted label, so the state shows at a glance (and its word changes too). */
 .guide-resume .label {
-  background: var(--s-green);
-  transform: rotate(-0.5deg);
+  color: #fff;
+  background: #111;
 }
 
 .guide-btn .corner {
+  color: #111;
+  background: #fff;
+  border-color: #111;
   top: auto;
   bottom: 14px;
   inset-inline-start: 16px;
@@ -662,4 +632,14 @@ h1 {
 .btn-hint {
   font-size: 28px;
   font-weight: 700;
+}
+
+/* Dot-matrix eye on the Start screen: decoration, shrinks first when the screen is short. */
+.dot-eye {
+  display: block;
+  flex: 0 1 auto;
+  width: min(70vw, 360px);
+  min-height: 0;
+  margin: 0 auto;
+  color: var(--ink);
 }

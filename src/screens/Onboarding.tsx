@@ -112,7 +112,7 @@ export function Onboarding({ lang, onLang, onTalkBack, onDone }: Props) {
           <h1 ref={headingRef} tabIndex={-1}>
             <Wordmark className="wordmark wordmark-small" />
           </h1>
-          <p className="note note-paper taped">{show(STR.cameraExplain, lang)}</p>
+          <p className="note note-paper">{show(STR.cameraExplain, lang)}</p>
         </div>
         <button type="button" className="btn btn-primary btn-big" onClick={finish}>
           {show(STR.turnOnCamera, lang)}
@@ -148,8 +148,8 @@ export function Onboarding({ lang, onLang, onTalkBack, onDone }: Props) {
           <Wordmark className="wordmark wordmark-small" />
         </h1>
         <p>{show(STR.introWhat, lang)}</p>
-        <p className="note taped">{show(STR.introSafety, lang)}</p>
-        <p className="note note-green">{show(STR.introPrivacy, lang)}</p>
+        <p className="note">{show(STR.introSafety, lang)}</p>
+        <p className="note note-strong">{show(STR.introPrivacy, lang)}</p>
         <p>{show(STR.introHint, lang)}</p>
       </div>
       <div className="row">

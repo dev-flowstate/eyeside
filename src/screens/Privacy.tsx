@@ -34,7 +34,7 @@ export function Privacy({ lang, onBack }: Props) {
   return (
     <main className="screen screen-fixed">
       <header className="screen-head">
-        <button type="button" className="btn btn-primary head-back" onClick={back}>
+        <button type="button" className="btn btn-primary pill head-back" onClick={back}>
           <BackArrow lang={lang} />
           {show(STR.back, lang)}
         </button>
@@ -44,7 +44,7 @@ export function Privacy({ lang, onBack }: Props) {
       </header>
       <div className="scroll">
         {POINTS.map((point) => (
-          <p key={point.en} className={point === STR.privacyPhoto ? 'note note-paper taped' : undefined}>
+          <p key={point.en} className={point === STR.privacyPhoto ? 'note note-strong' : undefined}>
             {show(point, lang)}
           </p>
         ))}

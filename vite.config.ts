@@ -22,4 +22,6 @@ export default defineConfig({
   plugins: [react(), shareImageUrl()],
   // Listen on the LAN too, so a phone on the same Wi-Fi can open the dev server.
   server: { host: true },
+  // Three pages: the app, the short ad (/ad) and the 1600 x 1000 cover (/cover); see vercel.json.
+  build: { rollupOptions: { input: { main: 'index.html', ad: 'ad.html', cover: 'cover.html' } } },
 });

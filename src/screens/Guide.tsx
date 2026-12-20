@@ -343,14 +343,14 @@ export function Guide({ lang, verbosity, debug, preview, voice, talkback, onLang
           </p>
           <button
             type="button"
-            className="btn icon-btn lang-btn"
+            className="btn pill icon-btn lang-btn"
             lang={otherLang}
             dir={otherLang === 'ur' ? 'rtl' : 'ltr'}
             onClick={() => runCommand(otherLang === 'ur' ? 'urdu' : 'english')}
           >
             {LANG_NAMES[otherLang]}
           </button>
-          <button type="button" className="btn icon-btn" aria-label={show(STR.settings, lang)} onClick={onSettings}>
+          <button type="button" className="btn pill icon-btn" aria-label={show(STR.settings, lang)} onClick={onSettings}>
             <GearIcon />
           </button>
         </div>

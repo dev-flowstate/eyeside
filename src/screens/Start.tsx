@@ -1,3 +1,4 @@
+import { DotEye } from '../components/DotEye';
 import { Wordmark } from '../components/Wordmark';
 import { STR } from '../lib/i18n';
 
@@ -12,6 +13,7 @@ export function Start({ onStart }: Props) {
       <h1>
         <Wordmark className="wordmark" />
       </h1>
+      <DotEye className="dot-eye" />
       <p className="pitch">
         <span lang="ur" dir="rtl">
           {STR.pitch.ur}

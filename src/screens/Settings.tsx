@@ -111,7 +111,7 @@ export function SettingsScreen({ settings, onChange, onReplayIntro, onPrivacy, o
   return (
     <main className="screen screen-fixed">
       <header className="screen-head">
-        <button type="button" className="btn btn-primary head-back" onClick={back}>
+        <button type="button" className="btn btn-primary pill head-back" onClick={back}>
           <BackArrow lang={lang} />
           {show(STR.back, lang)}
         </button>

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Eyeside: light minimal design (was: calm night design).
+   Eyeside: clean light design with soft motion.
    Default: near-black, warm white text, one yellow for the main action.
    High contrast (Settings, or automatic when the phone asks for more contrast): pure black,
    white rules, the same yellow.
@@ -9,37 +9,35 @@
 /* Light, minimal look (Dec 2026): grey canvas, white and pastel panels framed by solid black rules,
    black text everywhere. Black on every panel colour is 13:1 or better. */
 :root {
-  --bg: #c7c7c9;
+  /* Clean, airy look (Dec 2026): soft grey canvas, white rounded cards, frosted glass, one blue accent.
+     Text pairs stay 7:1 or better; big targets everywhere. */
+  --bg: #f5f5f7;
   --surface: #ffffff;
-  --surface-2: #f3f2ee;
-  --ink: #111113; /* 18:1 on white, 11:1 on --bg */
-  --muted: #2f2f33; /* 13:1 on white, 8:1 on --bg */
-  --line: #111113;
-  --line-strong: #111113;
-  --primary: #fdf0c8; /* cream panel, black text 17:1 */
-  --primary-ink: #111113;
-  --brand: #ffd60a; /* the eye's iris */
-  --focus: #1f6fd1;
-  --preview-opacity: 0.5;
+  --surface-2: #e8e8ed;
+  --ink: #1d1d1f; /* 16:1 on white */
+  --muted: #48484c; /* 9:1 on white, 8.4:1 on --bg */
+  --line: rgba(29, 29, 31, 0.1);
+  --line-strong: rgba(29, 29, 31, 0.18);
+  --primary: #0058b8; /* white text 7:1 */
+  --primary-ink: #ffffff;
+  --brand: #ffcc00; /* the eye's iris */
+  --focus: #0071e3;
+  --glass: rgba(255, 255, 255, 0.78);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.07);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --preview-opacity: 0.6;
 
-  /* Panel colours, one per area, like coloured tabs. */
-  --tint-blue: #d6e7f6;
-  --tint-pink: #f7dde4;
-  --tint-green: #d5eadd;
-  --tint-cream: #fdf0c8;
+  --far: #0a84ff;
+  --near: #ffcc00;
+  --close: #ff9500;
+  --hazard: #ff3b30;
 
-  /* Distance colours on the dial; each also has a word, never colour alone. Dots carry a black ring. */
-  --far: #2f7fd8;
-  --near: #ffd60a;
-  --close: #ff8a00;
-  --hazard: #e5332a;
+  --border: 0px;
+  --radius: 28px;
+  --gap: 14px;
+  --pad: 18px;
 
-  --border: 3px;
-  --radius: 6px;
-  --gap: 12px;
-  --pad: 16px;
-
-  --font: 'Red Hat Display', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-ur: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', 'Noto Sans Arabic', serif;
   color-scheme: light;
 }
@@ -58,10 +56,8 @@
   --preview-opacity: 0.35;
   --primary: #ffd60a;
   --primary-ink: #000;
-  --tint-blue: #000;
-  --tint-pink: #000;
-  --tint-green: #000;
-  --tint-cream: #000;
+  --glass: #000;
+  --shadow: none;
   color-scheme: dark;
 }
 
@@ -830,23 +826,31 @@ h1 {
   }
 }
 
-/* ---------- Minimal frame look ---------- */
+/* ---------- Clean look: cards, glass, motion ---------- */
 
-/* Panels: flat colour, solid black frame, small corners. */
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
 .btn {
-  box-shadow: none;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  border: 0;
+  box-shadow: var(--shadow);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  transition: transform 0.25s var(--ease), background-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
 }
 
 .btn:active {
-  background: var(--surface-2);
+  transform: scale(0.97);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
 .btn-primary,
 .btn-primary:active,
 .btn-yellow {
-  border-color: var(--line);
+  color: var(--primary-ink);
+  background: var(--primary);
 }
 
 .btn-second {
@@ -855,114 +859,240 @@ h1 {
 
 .wordmark-text {
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
 }
 
 .title {
   font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.pitch {
+  font-weight: 500;
 }
 
 .note {
-  border-radius: var(--radius);
-  border-inline-start-width: 10px;
-  border-inline-start-color: var(--ink);
+  border: 0;
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  border-inline-start: 6px solid var(--primary);
 }
 
 .note-quiet {
-  background: var(--tint-blue);
-  border-inline-start-color: var(--ink);
+  border-inline-start-color: var(--far);
+}
+
+/* Settings: each group is a segmented control; the chosen option is a white card with a tick. */
+.setting-name {
+  color: var(--muted);
+  font-weight: 600;
+  padding-inline: 6px;
+}
+
+.choices {
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-2);
+  border-radius: 22px;
 }
 
 .choice {
-  border-radius: var(--radius);
+  border-radius: 18px;
+  background: transparent;
+  box-shadow: none;
 }
 
-/* Chosen option: solid black with white text and a tick. */
-.choice[aria-pressed='true'],
-.toggle[aria-pressed='true'] .switch {
-  color: var(--surface);
-  background: var(--ink);
-  border-color: var(--ink);
+.choice[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 .toggle {
-  border-radius: var(--radius);
+  border-radius: 22px;
 }
 
 .switch {
-  background: var(--surface);
+  background: var(--surface-2);
+  border: 0;
 }
 
-.setting-name {
-  color: var(--ink);
-  padding-top: 8px;
-  border-top: var(--border) solid var(--line);
+.toggle[aria-pressed='true'] .switch {
+  color: var(--primary-ink);
+  background: var(--primary);
 }
 
 .setting-warn {
   color: #a33c00;
 }
 
-/* Guide: each of the three big areas has its own pastel, like tabs. Mostly opaque, so it reads over the camera. */
-.guide-describe {
-  background: color-mix(in srgb, var(--tint-blue) 88%, transparent);
+/* Guide: frosted glass over the camera. */
+.caption,
+.icon-btn,
+.guide-btn {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
 }
 
-.guide-read {
-  background: color-mix(in srgb, var(--tint-pink) 92%, transparent);
+.caption {
+  border: 0;
+  border-radius: 22px;
+  box-shadow: var(--shadow);
 }
 
-.guide-pause,
-.guide-resume {
-  background: color-mix(in srgb, var(--tint-green) 92%, transparent);
+.icon-btn {
+  border-radius: 22px;
+}
+
+.guide-btn:active {
+  transform: scale(0.98);
+  filter: none;
 }
 
 .guide-btn .label {
-  padding: 2px 24px;
-  font-weight: 800;
-  color: var(--surface);
-  background: var(--ink);
-  border-radius: var(--radius);
+  padding: 6px 30px;
+  font-weight: 600;
+  color: var(--primary-ink);
+  background: var(--primary);
+  border-radius: 999px;
 }
 
 .guide-read .label,
 .guide-pause .label {
   color: var(--ink);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 var(--border) var(--ink);
+  background: var(--surface-2);
+  box-shadow: none;
 }
 
 .guide-resume .label {
-  color: var(--surface);
-  background: var(--ink);
+  color: var(--primary-ink);
+  background: var(--primary);
 }
 
-.caption {
+/* Dial: white face, soft blue view, thin grey marks. */
+.dial-face {
+  fill: rgba(255, 255, 255, 0.7);
+  stroke: rgba(29, 29, 31, 0.12);
+  stroke-width: 1.5;
+}
+
+.dial-view {
+  fill: rgba(0, 113, 227, 0.1);
+  stroke: rgba(0, 88, 184, 0.45);
+  stroke-width: 1.5;
+}
+
+.dial-ring {
+  stroke: rgba(29, 29, 31, 0.14);
+}
+
+.dial-tick {
+  stroke: rgba(29, 29, 31, 0.35);
+}
+
+.dial-hour {
+  fill: var(--muted);
+  font-weight: 600;
+}
+
+.dial-hour-12 {
+  fill: var(--primary);
+  font-weight: 700;
+}
+
+.dial-ahead {
+  stroke: rgba(0, 88, 184, 0.5);
+}
+
+.dial-you {
+  fill: var(--ink);
+  stroke: var(--surface);
+}
+
+.dial-dot {
+  stroke: #ffffff;
+  stroke-width: 3.5;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
+.dial-label {
+  fill: var(--ink);
+  font-weight: 600;
+  stroke: #ffffff;
+}
+
+.dial-item {
+  transition: transform 0.45s var(--ease);
+}
+
+/* Screens rise and fade in, one block after another. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.screen > *,
+.guide > * {
+  animation: rise 0.7s var(--ease) both;
+}
+
+.screen > *:nth-child(2),
+.guide > *:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.screen > *:nth-child(3),
+.guide > *:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.screen > *:nth-child(n + 4),
+.guide > *:nth-child(n + 4) {
+  animation-delay: 0.24s;
+}
+
+.wordmark-icon {
+  animation: rise 0.9s var(--ease) both;
+}
+
+/* High contrast keeps the black look with white text and no glass. */
+:root[data-theme='contrast'] :is(.caption, .icon-btn, .guide-btn, .btn) {
+  background: #000;
+  box-shadow: inset 0 0 0 3px #fff;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
-/* High contrast keeps the black look with white rules. */
-:root[data-theme='contrast'] .guide-btn,
-:root[data-theme='contrast'] .caption,
-:root[data-theme='contrast'] .icon-btn {
+:root[data-theme='contrast'] :is(.btn-primary, .guide-btn .label, .choice[aria-pressed='true']) {
+  color: #000;
+  background: #ffd60a;
+}
+
+:root[data-theme='contrast'] .choices {
   background: #000;
 }
 
-:root[data-theme='contrast'] .guide-btn .label {
-  color: #000;
-  background: var(--primary);
-}
-
 @media (prefers-contrast: more) {
-  :root:not([data-theme='paper']) .guide-btn,
-  :root:not([data-theme='paper']) .caption,
-  :root:not([data-theme='paper']) .icon-btn {
+  :root:not([data-theme='paper']) :is(.caption, .icon-btn, .guide-btn, .btn) {
     background: #000;
+    box-shadow: inset 0 0 0 3px #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
-  :root:not([data-theme='paper']) .guide-btn .label {
+  :root:not([data-theme='paper']) :is(.btn-primary, .guide-btn .label, .choice[aria-pressed='true']) {
     color: #000;
-    background: var(--primary);
+    background: #ffd60a;
+  }
+
+  :root:not([data-theme='paper']) .choices {
+    background: #000;
   }
 }
